@@ -76,7 +76,7 @@ h1,h2,h3 { font-weight: 550; line-height: 1.38; text-wrap: balance; overflow-wra
   background: var(--paper);
 }
 .brand { grid-column: 1 / 3; justify-self: start }
-.brand img { display: block; width: 58px; height: auto; image-rendering: pixelated }
+.octopus { display: block; width: 58px; height: auto; image-rendering: pixelated }
 #nav { display: contents; color: var(--muted); font: 13px/1.6 var(--mono) }
 #nav a { grid-column: span 2; justify-self: start; white-space: nowrap; padding: 10px 0 }
 #nav a[aria-current], #nav a:hover { color: var(--ink) }
@@ -185,9 +185,9 @@ h1,h2,h3 { font-weight: 550; line-height: 1.38; text-wrap: balance; overflow-wra
 /* Pixel sky */
 .sky { margin: 58px 0 0; position: relative; height: clamp(240px, 26vw, 490px); overflow: hidden; color: var(--text) }
 .sky canvas { width: 100%; height: 100%; display: block; opacity: .72 }
-.traveler { position: absolute; width: 78px; left: 50%; top: 49%; transform: translate(-50%, -50%) rotate(-12deg) }
+.traveler { position: absolute; width: 78px; left: 50%; top: 49%; transform: translate(-50%, -50%) }
 .traveler .helmet { width: 100%; display: block }
-.traveler .octopus { position: absolute; width: 68%; height: auto; top: 21%; left: 16% }
+.traveler .octopus { position: absolute; width: 68%; top: 17%; left: 16% }
 .foot { border-top: 1px solid var(--line); padding: 38px 0 56px; color: var(--muted); font: 13px/1.6 var(--mono) }
 .foot span { grid-column: span 4 }
 .foot a { grid-column: span 2; justify-self: start }
@@ -257,10 +257,8 @@ body:not(.home, .post) .foot { margin-top: 86px }
 @media (prefers-reduced-motion: no-preference) {
   .identity h1 { animation: type .7s steps(11) }
   .identity h1::after { animation: pulse .85s .7s steps(1) 3 }
-  .sky.seen .traveler { animation: drift 6s ease-in-out infinite }
   @keyframes type { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
   @keyframes pulse { 50% { opacity: 0 } }
-  @keyframes drift { 50% { transform: translate(-50%, -66%) rotate(6deg) } }
 }
 @media (min-width: 901px) and (max-width: 1210px) {
   .catalog { --lead: 33% }
@@ -488,36 +486,10 @@ body:has(#finder[open]) { overflow: hidden }
   .finder-entry { padding-block: 7px }
 }
 
-/* Keep the still mark separate from the interactive SVG. */
-.octopus { width: 58px; height: auto; display: block; overflow: visible }
-.brand .octopus { display: none; margin-left: -3px }
 .motion-switch { justify-self: start; white-space: nowrap }
-.patrol { position: relative; flex: 1; height: 62px }
-.walker { position: absolute; bottom: -2px; right: 0; width: 68px; --gaze: -1px }
-.walker .octopus { width: 100% }
-.walker .face { transform: translateX(var(--gaze)) }
-.walker.reverse { --gaze: 1px }
-.walker.waving .face { transform: none }
-@media (prefers-reduced-motion:no-preference) {
-  :root:not([data-still]) .brand .octopus { display: block }
-  :root:not([data-still]) .brand .octopus + img { display: none }
-  .waving .tentacle.right { transform-origin: 72% 69%; animation: salute 1.42s steps(3) }
-  @keyframes salute {
-    0%, 100% { transform: rotate(0deg) }
-    24%, 55%, 84% { transform: rotate(-107deg) }
-    40%, 70% { transform: rotate(-58deg) }
-  }
-  .walker { animation: cross var(--journey, 18s) linear infinite alternate paused }
-  .walker .step { animation: pace .44s steps(2) infinite alternate paused }
-  .walker .even { animation-delay: -.44s }
-  .patrol.seen .walker:not(.waving), .patrol.seen .walker:not(.waving) .step { animation-play-state: running }
-  @keyframes cross { to { transform: translateX(var(--travel, 0)) } }
-  @keyframes pace { to { transform: translateY(-2px) } }
-}
+.related-head .octopus { margin: 0 0 5px auto }
 @media (max-width: 900px) {
-  .brand .octopus, .brand img { width: 46px }
-  .walker { width: 52px }
-  .patrol { height: 48px }
+  .octopus { width: 46px }
 }
 @media (max-width: 600px) {
   .foot { gap: 14px 17px }

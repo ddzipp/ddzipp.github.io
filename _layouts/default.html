@@ -25,14 +25,12 @@
   <script defer src="{{ '/assets/reader.js' | relative_url }}"></script>
   {% if page.md_url %}<link rel="alternate" type="text/markdown" href="{{ page.md_url | relative_url }}">{% endif %}
   {% endif %}
-  {% unless page.url == '/terminal/' %}<script defer src="{{ '/assets/octopus.js' | relative_url }}"></script>{% endunless %}
 </head>
 <body id="top" class="{% if page.url == '/terminal/' %}command-view{% else %}{{ page.layout }}{% endif %}">
   <a class="skip" href="#main">跳到正文</a>
   <header class="top grid">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
-      {% unless page.url == '/terminal/' %}{% include octopus.html %}{% endunless %}
-      <img src="{{ '/assets/placeholder.svg' | relative_url }}" alt="" width="54" height="42">
+      {% include octopus.html %}
     </a>
     <nav id="nav" aria-label="主导航">
       {% for link in site.nav %}
