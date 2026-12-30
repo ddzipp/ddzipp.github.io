@@ -2,4 +2,6 @@
 .bundle
 .sass-cache
 _site
+_site-dev/
+_drafts/
 Gemfile.lock

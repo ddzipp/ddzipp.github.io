@@ -1,0 +1,221 @@
+/* The article header scrolls away. Its title then takes over at the top of the rail. */
+html:has(.post-head) { scroll-padding-top: 0 }
+.post .top { position: relative }
+.post-head { padding-bottom: clamp(42px, 4.7vw, 70px); border-bottom: 1px solid var(--line) }
+.post-head > div, .body-grid .reading { grid-column: 5 / -1 }
+.post-head .tile { padding: 10px; margin-bottom: 24px }
+.post-head .glyph { width: 76px }
+.post-head h1 { max-width: 740px; font-size: clamp(31px, 3.1vw, 48px); line-height: 1.28; letter-spacing: -.025em }
+.post-head p { max-width: 694px; margin-top: 14px; font-size: 18px; line-height: 1.7; text-wrap: balance; color: var(--text) }
+.post-head dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 32px; gap: 12px }
+.post-head dt, .rail, .post-head .duration { font: 13px/1.6 var(--mono), var(--sans); color: var(--muted) }
+.post-head dt, .rail-label, .rail-time { font-size: 12px; letter-spacing: .02em }
+.post-head dd { font-size: 15px; margin-top: 5px; overflow-wrap: anywhere }
+.post-head dd::before { content: "└ "; font-family: var(--mono); color: var(--muted) }
+.post-head dd .duration { color: var(--ink); font-size: 14px }
+.mobile-category, .mobile-time, .top-progress { display: none }
+.body-grid { padding-top: clamp(44px, 4.7vw, 70px); align-items: start }
+.body-grid .reading { max-width: 700px }
+.rail {
+  position: sticky;
+  top: 2rem;
+  grid-column: 1 / 5;
+  margin-right: clamp(24px, 4vw, 68px);
+  align-self: stretch;
+  max-height: calc(100dvh - 4rem);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.rail-title {
+  font: 550 clamp(17px, 1.4vw, 20px)/1.45 var(--sans);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-height: 0;
+  flex: none;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(8px);
+  color: var(--ink);
+  transition: opacity .4s, transform .4s var(--ease), margin .4s, max-height .4s;
+}
+.rail-title.shown { max-height: 10rem; margin-bottom: 24px; opacity: 1; transform: none }
+.rail-label { margin-bottom: 10px }
+.contents { display: flex; flex-direction: column; min-height: 90px }
+.contents nav { min-height: 0; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin }
+.contents a, .share-actions > a, .share-actions > button, .markdown-tools .copy, .markdown-tools > a:first-child {
+  color: var(--text);
+  display: block;
+  padding: 3px 0;
+  max-width: 100%;
+  width: fit-content;
+  text-align: left;
+}
+.contents a { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: var(--muted) }
+.rail :focus-visible { outline-offset: -2px }
+.contents a::before, .share-actions > a::before, .share-actions > button::before, .markdown-tools::before {
+  content: "└";
+  color: var(--muted);
+  margin-right: 9px;
+}
+.contents a[aria-current], .rail :is(a,button):hover { color: var(--ink) }
+.contents a[aria-current]::before { color: var(--accent) }
+.branches {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .3s var(--ease), visibility .3s;
+}
+.branches.open, .branches:has(:focus-visible) { grid-template-rows: 1fr; visibility: visible }
+.branches > div { min-height: 0; overflow: hidden; padding-left: 18px }
+.meter { display: flex; flex: none; gap: 10px; align-items: center; margin: 24px 0 10px }
+.blocks { white-space: nowrap; font-size: clamp(10px, 1vw, 14px); letter-spacing: -.055em; line-height: 1 }
+.blocks b { color: var(--ink); font-weight: 400 }
+.meter output { color: var(--text) }
+.rail-time { text-transform: uppercase }
+.share { margin-top: auto; padding-top: 26px; flex: none }
+.rail:has(.contents[hidden]) .share-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center }
+.rail:has(.contents[hidden]) .share-actions > :is(a,button)::before,
+.rail:has(.contents[hidden]) .markdown-tools::before { display: none }
+.markdown-tools { display: flex; align-items: center }
+.download { padding: 3px 9px; color: var(--muted); font-size: 16px }
+.share-actions .copy { width: fit-content }
+.copy span + span, .copy.copied span:first-child { display: none }
+.copy.copied span + span { display: inline; color: var(--accent) }
+.markdown-tools .copy { min-width: 12ch }
+.prose { line-height: 1.86; color: var(--text) }
+.prose :is(h2, h3, h4) { scroll-margin-top: 2rem; color: var(--ink); font-weight: 580; margin: 2em 0 1em }
+.prose h2 { font-size: 23px }
+.prose h3 { font-size: 19px }
+.prose > :first-child { margin-top: 0 }
+.prose > :last-child { margin-bottom: 0 }
+.prose :is(h2, h3):focus { outline: none }
+.prose p, .prose > ul, .prose > ol { max-width: 666px; margin-bottom: 1em }
+.prose :is(ul,ol) { padding-left: 1.45em }
+.prose li + li { margin-top: 6px }
+.prose strong { color: var(--ink) }
+.prose a { color: var(--ink); text-decoration-color: var(--muted); transition: text-decoration-color .15s }
+.prose a:hover { text-decoration-color: transparent }
+.prose pre, .prose table { display: block; overflow-x: auto; max-width: 100% }
+.prose table { border-collapse: collapse; font-size: .94em }
+.prose td, .prose th { border: 1px solid var(--line); padding: 8px 12px; text-align: start; vertical-align: top }
+.prose th { color: var(--ink); background: var(--surface) }
+.prose code { font: .88em/1.7 var(--mono), var(--sans); color: var(--ink); background: var(--surface); padding: .1em .24em }
+.prose hr { border: 0; border-top: 1px solid var(--line) }
+.prose img { margin-inline: auto }
+.prose div.highlight, .prose figure.highlight { margin: 0 }
+.snippet, .demo { margin: 26px 0; background: var(--surface); border: 1px solid var(--line); max-width: 100%; overflow: hidden }
+.snippet-bar, .demo figcaption {
+  font: 12px/1.6 var(--mono), var(--sans);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 10px 16px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 18px;
+}
+.snippet-bar > span { color: var(--ink); letter-spacing: .04em }
+.snippet-bar span span { color: var(--muted); margin-left: 12px; letter-spacing: normal }
+.snippet-bar button, .demo button { padding: 5px 0; color: var(--text); text-align: right; min-width: 3.5em; font-size: 13px }
+.snippet-bar button:hover, .demo button:hover { color: var(--accent) }
+.prose pre {
+  margin: 0;
+  padding: 18px;
+  tab-size: 4;
+  font: 14px/1.68 var(--mono), var(--sans);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: normal;
+}
+.prose pre:focus-visible { outline-offset: -2px }
+.prose pre code { background: transparent; font: inherit; padding: 0 }
+.prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.8 }
+.highlight :is(.k, .kt, .kd, .kn, .o, .nt, .s, .s1, .s2) { color: var(--accent) }
+.highlight :is(.c, .c1, .cm, .cp) { color: var(--muted) }
+.highlight :is(.nf, .nb, .mi, .m, .na) { color: var(--text); font-weight: 600 }
+.demo video { width: 100%; height: auto; display: block }
+.demo figcaption { border: none; border-top: 1px solid var(--line); padding-block: 9px }
+.demo figcaption span { flex: 1; min-width: 0 }
+
+/* Related articles keep the twelve-column rhythm of the headline and body. */
+.related { margin-top: 100px; font: 14px/1.6 var(--mono), var(--sans) }
+.related > * { grid-column: 1 / -1; min-width: 0 }
+.related-head { display: flex; align-items: end; gap: 28px; border-bottom: 1px solid var(--line) }
+.related h2 { font: 500 18px/1.5 var(--sans); padding-bottom: 22px; flex: none }
+.related .filters { padding-block: 6px; border-bottom: 1px solid var(--line) }
+.related .filters > button { padding-block: 0 }
+.related-list { overflow: clip }
+.related-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: baseline;
+  color: var(--muted);
+  padding: 17px 2px;
+  border-bottom: 1px solid var(--line);
+  transition: opacity .25s;
+}
+.related-row time { grid-column: 1 / 5 }
+.related-title { grid-column: 5 / 12; font: 17px/1.55 var(--sans); color: var(--ink); padding-right: 22px; overflow-wrap: anywhere }
+.related-row .duration { grid-column: 12 / -1; text-align: right; white-space: nowrap }
+.related-row:focus-visible { outline-offset: -2px }
+.load-more { grid-column: 5 / -1; text-align: left; width: fit-content; padding-top: 20px; color: var(--text) }
+@media (hover: hover) {
+  .related-list:has(.related-row:hover) .related-row:not(:hover, :focus-visible) { opacity: .35 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .post-head :is(.tile, h1, p, dl), .rail { animation: enter .7s var(--ease) backwards }
+  .post-head p { animation-delay: .1s }
+  .post-head dl { animation-delay: .16s }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px) } }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .post-head dl { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .post-head dd { font-size: 14px }
+}
+@media (max-width: 900px) {
+  .post-head { padding-bottom: 36px }
+  .post-head .tile, .post-head .topic, .rail-title, .contents, .rail-time, .meter { display: none }
+  .post-head h1 { font-size: clamp(28px, 5vw, 36px); line-height: 1.38 }
+  .post-head p { font-size: 16px }
+  .post-head dl { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 24px }
+  .post-head dd { font-size: 14px }
+  .mobile-category { display: inline-block; font-size: 13px; border: 1px solid var(--line); padding: 2px 9px; margin-bottom: 15px; color: var(--muted) }
+  .mobile-time { display: block }
+  .top-progress { display: block; position: fixed; inset: 0 0 auto; height: 1px; background: var(--ink); z-index: 9; transform: scaleX(0); transform-origin: left; pointer-events: none }
+  .post-head, .body-grid { max-width: 700px }
+  .body-grid { display: flex; flex-direction: column-reverse; padding-top: 36px }
+  .rail { position: static; margin: 40px 0 0; max-height: none; width: 100%; overflow: visible }
+  .share { padding-top: 24px; border-top: 1px solid var(--line) }
+  .share-actions { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center }
+  .share-actions > :is(a,button)::before, .markdown-tools::before { display: none }
+  .prose h2 { font-size: 21px }
+  .prose h3 { font-size: 18px }
+  .prose pre { padding: 14px; font-size: 13px }
+  .snippet-bar, .demo figcaption { padding-inline: 14px }
+  .related { margin-top: 58px; max-width: 700px }
+  .related-row { font-size: 12px }
+  .related-title { grid-column: 5 / 11 }
+  .related-row .duration { grid-column: 11 / -1 }
+}
+@media (max-width: 640px) {
+  .post-head dl { grid-template-columns: max-content minmax(0, 1fr); gap: 9px 26px; align-items: baseline }
+  .post-head dl > :not(.topic) { display: contents }
+  .post-head dd { margin: 0 }
+  .post-head dd::before { content: none }
+  .related-row { display: flex; gap: 6px 16px; flex-wrap: wrap; padding-block: 14px }
+  .related-title { order: -1; width: 100%; font-size: 16px; padding: 0 }
+  .load-more { grid-column: 1 / -1 }
+  .related h2 { font-size: 17px; padding-bottom: 14px }
+  .related-head { gap: 12px }
+}
+@media (max-height: 580px) and (min-width: 901px) {
+  .rail { top: 1rem; max-height: calc(100dvh - 2rem) }
+  .share { padding-top: 14px }
+  .share-actions { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center }
+  .share-actions > :is(a,button)::before, .markdown-tools::before { display: none }
+  .rail-title.shown { margin-bottom: 12px }
+  .meter { margin-top: 12px }
+}

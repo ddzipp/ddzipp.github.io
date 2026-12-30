@@ -1,4 +1,14 @@
 ---
-layout: tags
-title: Tags
+layout: default
+title: 标签
 ---
+<section class="reading">
+  <h1>文章标签</h1>
+  {% assign tags = site.tags | sort %}
+  {% for tag in tags %}
+  <h2 class="year" id="{{ tag[0] | escape }}">{{ tag[0] | escape }}</h2>
+  {% for post in tag[1] %}
+  <a class="entry" href="{{ post.url | relative_url }}"><time>{{ post.date | date: "%Y" }}</time>{{ post.title | escape }}</a>
+  {% endfor %}
+  {% endfor %}
+</section>

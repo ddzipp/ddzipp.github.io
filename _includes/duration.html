@@ -1,0 +1,3 @@
+{%- assign letters = include.body | strip_html | strip_newlines | replace: ' ', '' | size -%}
+{%- assign duration = letters | plus: 379 | divided_by: 380 | at_least: 1 -%}
+<span class="duration" aria-label="预计阅读 {{ duration }} 分钟">{{ duration }} min</span>

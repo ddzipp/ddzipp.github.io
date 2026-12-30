@@ -1,7 +1,9 @@
 ---
 layout: post
-title: Bof练习
-subtitle: 常见的Bof内存溢出错误和应用
+title: BOF 练习
+subtitle: 从一道练习题认识缓冲区溢出。
+topic: 课程笔记
+print: stack
 categories: markdown
 tags: [Internet Security]
 ---

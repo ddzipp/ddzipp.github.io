@@ -1,0 +1,8 @@
+<div class="filters" role="group" aria-label="按主题筛选" hidden>
+  <button aria-pressed="true" data-topic="">全部</button>
+  {% if include.pages %}<button aria-pressed="false" data-pages>页面</button>{% endif %}
+  {% assign topics = include.posts | default: site.posts | map: 'topic' | uniq %}
+  {% for topic in topics %}
+    <button aria-pressed="false" data-topic="{{ topic | escape }}">{{ topic | escape }}</button>
+  {% endfor %}
+</div>

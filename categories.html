@@ -1,4 +1,14 @@
 ---
-layout: categories
-title: Categories
+layout: default
+title: 主题
 ---
+<section class="reading">
+  <h1>文章主题</h1>
+  {% assign groups = site.posts | group_by: "topic" %}
+  {% for group in groups %}
+  <h2 class="year">{{ group.name | escape }}</h2>
+  {% for post in group.items %}
+  <a class="entry" href="{{ post.url | relative_url }}"><time>{{ post.date | date: "%Y" }}</time>{{ post.title | escape }}</a>
+  {% endfor %}
+  {% endfor %}
+</section>

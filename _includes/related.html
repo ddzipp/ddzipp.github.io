@@ -1,0 +1,24 @@
+{% if site.posts.size > 1 %}
+{% assign other_posts = site.posts | where_exp: "item", "item.url != page.url" | slice: 0, 30 %}
+<section class="grid related" aria-labelledby="related-title">
+  <div class="related-head">
+    <h2 id="related-title">继续阅读</h2>
+    <div class="patrol" aria-hidden="true"><div class="walker">{% include octopus.html %}</div></div>
+  </div>
+  {% include filters.html posts=other_posts %}
+  <div class="related-list">
+    {% for item in other_posts %}
+    <a class="related-row" data-topic="{{ item.topic | escape }}" href="{{ item.url | relative_url }}">
+      <time datetime="{{ item.date | date_to_xmlschema }}">{% if item.draft %}草稿{% else %}{{ item.date | date: "%b %d, %Y" }}{% endif %}</time>
+      <span class="related-title">{{ item.title | escape }}</span>
+      {% comment %}Newer posts may still be Markdown while Jekyll is rendering this post.{% endcomment %}
+      {% assign rendered_body = item.content %}
+      {% unless item.output %}{% assign rendered_body = item.content | markdownify %}{% endunless %}
+      {% include duration.html body=rendered_body %}
+    </a>
+    {% endfor %}
+  </div>
+  <button class="load-more" hidden>加载更多 ↓</button>
+  <span class="sr" role="status"></span>
+</section>
+{% endif %}

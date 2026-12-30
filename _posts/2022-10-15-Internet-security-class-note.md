@@ -1,7 +1,9 @@
 ---
 layout: post
 title: 网络攻防笔记
-subtitle: 网络攻防学期记录笔记
+subtitle: 网络安全课上的工具、概念和实验记录。
+topic: 课程笔记
+print: net
 categories: markdown
 tags: [Internet Security]
 ---
@@ -34,7 +36,7 @@ Rust可以编写Linux的内核模块。
 
 扫描器工具（Nmap，Shodan）通过Vulhub安装靶机环境来方便扫描器扫描。
 
-扫描SCAN：扫描是入侵的前奏。**端口？服务？主机类型？系统软件？补丁水平？漏洞？！*![image-20221010171249286](C:\Users\ljy\Desktop\科研\assets\image-20221010171249286.png)
+扫描SCAN：扫描是入侵的前奏。**端口？服务？主机类型？系统软件？补丁水平？漏洞？！**<!-- 原图缺失 image-20221010171249286.png -->
 
 ping后得到的packet可以通过wireshark读取包内的内容。
 

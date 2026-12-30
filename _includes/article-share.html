@@ -1,0 +1,28 @@
+{%- assign link = page.url | absolute_url | url_encode -%}
+{%- assign subject = page.title | url_encode -%}
+<div class="share">
+  <div class="rail-label">SHARE</div>
+  <div class="share-actions">
+    <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text={{ subject }}&amp;url={{ link }}">X.com ↗</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url={{ link }}">LinkedIn ↗</a>
+    <a href="mailto:?subject={{ subject }}&amp;body={{ link }}">Email ↗</a>
+    <button type="button" id="copy-url" hidden>复制链接</button>
+    {% if page.md_url %}
+    <a href="{{ page.md_url | relative_url }}" id="copy-markdown">查看 Markdown</a>
+    {% else %}
+    {% comment %}Safe builds disable generators. Embed only this post's Markdown without front matter.{% endcomment %}
+    {% assign file_name = page.path | split: '/' | last %}
+    {% assign encoded_name = file_name | url_encode %}
+    {% if file_name == encoded_name %}
+      {% capture raw_post %}{% include_relative {{ file_name }} %}{% endcapture %}
+      {% assign source_body = raw_post | split: '---' | shift | shift | join: '---' | lstrip %}
+      <template id="local-markdown"># {{ page.title | escape }}
+
+{{ source_body | escape }}</template>
+      <button id="copy-markdown" type="button" hidden>复制 Markdown</button>
+    {% else %}
+      <a id="copy-markdown" href="https://raw.githubusercontent.com/{{ site.handle }}/{{ site.handle }}.github.io/main/{{ page.path | uri_escape }}">查看 Markdown</a>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>

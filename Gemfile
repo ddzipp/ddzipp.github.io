@@ -1,5 +1,6 @@
-# frozen_string_literal: true
-
-source "https://gems.ruby-china.com"
-gem "jekyll-theme-yat"
-gem "github-pages", group: :jekyll_plugins
+source "https://rubygems.org"
+gem "jekyll", "~> 3.10.0"
+gem "kramdown-parser-gfm", "~> 1.1"
+gem "jekyll-feed"
+gem "jekyll-sitemap"
+gem "webrick"

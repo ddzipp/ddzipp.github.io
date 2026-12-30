@@ -1,8 +1,44 @@
 ---
-layout: articles
-heading: 'Your awesome heading'
-subheading: 'Your awesome subheading'
-banner: 'default'
+layout: default
 ---
-
-{{ content }}
+<div class="grid index">
+  <section class="identity" aria-label="个人简介">
+    <h1>{{ site.title | escape }}</h1>
+    <p>{{ site.author | escape }} 的个人博客。{{ site.description | strip_newlines | escape }}</p>
+    <div class="contacts">
+      <a href="https://github.com/{{ site.handle }}">GitHub ↗</a>
+      <a href="mailto:{{ site.email | escape }}">Email ↗</a>
+    </div>
+  </section>
+  <section class="catalog" aria-label="文章列表">
+    <div class="toolbar">
+      {% include filters.html %}
+      <button class="search" aria-expanded="false" aria-controls="searchbox" aria-keyshortcuts="S /" aria-label="搜索文章" hidden><kbd>[S]</kbd> SEARCH</button>
+      <div id="searchbox" role="search" hidden>
+        <input type="search" aria-label="搜索标题、摘要和主题" placeholder="搜索文章…" autocomplete="off">
+        <button class="close-search" aria-label="关闭搜索">[ESC]</button>
+      </div>
+    </div>
+    <div class="stories">
+      {% for post in site.posts %}
+      <a href="{{ post.url | relative_url }}" class="story{% if forloop.first %} featured{% endif %}" data-topic="{{ post.topic | escape }}" data-summary="{{ post.subtitle | escape }}">
+        <span class="tile">{% include glyph.html type=post.print %}</span>
+        <div class="story-body">
+          <div class="metadata">
+            <span class="flag">{% if post.draft %}草稿{% else %}精选{% endif %}</span>
+            <span class="category">{{ post.topic | escape }}</span>
+            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
+            {% include duration.html body=post.content %}
+          </div>
+          <h2>{{ post.title | escape }}</h2>
+          <span class="byline">{{ site.author | escape }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <span class="sr" role="status"></span>
+    <p id="empty" hidden>没有找到符合条件的文章。<button>清除筛选</button></p>
+    <a class="catalog-end" href="{{ '/archives.html' | relative_url }}"><span>全部归档 ↗</span><span><kbd>[R]</kbd> ARCHIVE</span></a>
+  </section>
+</div>
+{% include sky.html %}

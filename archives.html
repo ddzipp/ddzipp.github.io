@@ -1,4 +1,14 @@
 ---
-layout: archives
-title: Archives
+layout: default
+title: 归档
 ---
+<section class="reading">
+  <h1>文章归档</h1>
+  {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+  {% for year in years %}
+    <h2 class="year">{{ year.name }}</h2>
+    {% for post in year.items %}
+      <a class="entry" href="{{ post.url | relative_url }}"><time>{{ post.date | date: "%m.%d" }}</time>{{ post.title | escape }}</a>
+    {% endfor %}
+  {% endfor %}
+</section>

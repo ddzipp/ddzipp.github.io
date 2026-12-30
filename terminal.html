@@ -1,0 +1,34 @@
+---
+layout: default
+permalink: /terminal/
+title: Terminal
+---
+<section class="terminal" aria-label="文章终端">
+  <h1><span class="sr">{{ site.title | escape }}</span>{% include wordmark.html %}</h1>
+  <p class="hint" hidden>输入 <button data-command="/help">/help</button> 查看命令，或输入关键词搜索文章。</p>
+  {% include filters.html %}
+  <div class="term-posts">
+    {% for post in site.posts %}
+    <a class="term-post" data-topic="{{ post.topic | escape }}" data-summary="{{ post.subtitle | escape }}" href="{{ post.url | relative_url }}">
+      <span class="num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{% if post.draft %}草稿{% else %}{{ post.date | date: "%Y-%m-%d" }}{% endif %}</time>
+      <span class="term-title">{{ post.title | escape }}</span>
+      {% include duration.html body=post.content %}
+    </a>
+    {% endfor %}
+  </div>
+  <div class="responses">
+    <div id="help" hidden>
+      <span><button data-command="/posts">/posts</button> 列出全部文章</span>
+      <span><button data-command="/open 1">/open 1</button> 打开第 1 篇</span>
+      <span><button data-command="/about">/about</button> 关于我</span>
+      <span><button data-command="/home">/home</button> 回首页</span>
+    </div>
+    <div role="status"></div>
+  </div>
+  <form hidden>
+    <label for="command">{{ site.handle }}:~$</label>
+    <input id="command" aria-label="输入博客命令或搜索关键词" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button aria-label="执行命令">↵</button>
+  </form>
+</section>

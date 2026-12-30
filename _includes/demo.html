@@ -1,0 +1,4 @@
+<figure class="demo">
+  <video data-demo preload="none" playsinline muted controls src="{{ include.src | relative_url | escape }}"{% if include.poster %} poster="{{ include.poster | relative_url | escape }}"{% endif %} aria-label="{{ include.caption | default: '演示视频' | escape }}"{% if include.width and include.height %} width="{{ include.width }}" height="{{ include.height }}"{% endif %}></video>
+  <figcaption><span>{{ include.caption | escape }}</span></figcaption>
+</figure>

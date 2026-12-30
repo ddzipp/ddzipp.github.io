@@ -1,81 +1,40 @@
 ---
-layout: framework
-banner:
-banner_html: post-header.html
-hidden: []
-sidebar:
-  - article-menu
+layout: default
 ---
-
-<div class="post">
-  <section>
-
-    {%- assign name = 'banner' -%}
-    {%- include functions.html func='get_value' -%}
-    {%- assign banner = return -%}
-
-    {%- assign name = 'hidden' -%}
-    {%- include functions.html func='get_value' -%}
-    {%- assign hidden = return -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'header'" -%}
-    {%- if banner == nil and result.size == 0 -%}
-    {%- include views/post-header.html -%}
-    {%- endif -%}
-
-    {%- include views/article.html -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'navigator'" -%}
-    {%- if result.size == 0 -%}
-    <div class="post-nav">
-      {%- if page.previous -%}
-        <a class="previous" href="{{ page.previous.url | relative_url }}" title="{{
-          page.previous.title | escape }}">{{ page.previous.title | escape | truncatewords: 6 }}</a>
-      {%- else -%}
-      <span></span>
-      {%- endif -%}
-
-      {%- if page.next -%}
-        <a class="next" href="{{ page.next.url | relative_url }}" title="{{ page.next.title | escape }}">{{ page.next.title | escape | truncatewords: 6 }}</a>
-      {%- else -%}
-      <span></span>
-      {%- endif -%}
+<article>
+  <div class="top-progress" aria-hidden="true"></div>
+  <header class="grid post-head">
+    <div>
+      <span class="tile">{% include glyph.html type=page.print %}</span>
+      <span class="mobile-category">{{ page.topic | escape }}</span>
+      <h1>{{ page.title | escape }}</h1>
+      {% if page.subtitle %}<p>{{ page.subtitle | escape }}</p>{% endif %}
+      <dl>
+        <div><dt>AUTHOR</dt><dd><a href="{{ '/about.html' | relative_url }}">{{ page.author | default: site.author | escape }}</a></dd></div>
+        <div class="topic"><dt>CATEGORY</dt><dd>{{ page.topic | escape }}</dd></div>
+        <div><dt>{% if page.draft %}DRAFT{% else %}PUBLISHED{% endif %}</dt><dd><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %d, %Y" }}</time></dd></div>
+        <div class="mobile-time"><dt>READ TIME</dt><dd>{% include duration.html body=content %}</dd></div>
+      </dl>
     </div>
-    {%- endif -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'related_posts'" -%}
-    {%- if result.size == 0 -%}
-    <div class="post-related">
-      <div>Related Articles</div>
-      <ul>
-        {% assign posts = site[page.collection] | sample:4 %}
-        {%- for post in posts -%}
-        <li><a class="post-link" href="{{post.url | relative_url}}" title="{{ page.next.title | escape }}">{{ post.title | escape | truncatewords: 12 }}</a></li>
-        {%- endfor -%}
-      </ul>
+  </header>
+  <div class="grid body-grid">
+    <aside class="rail" aria-label="文章导航与分享">
+      <div class="rail-title" aria-hidden="true">{{ page.title | escape }}</div>
+      <div class="contents" hidden>
+        <div class="rail-label">TREE</div>
+        <nav aria-label="文章目录"></nav>
+      </div>
+      <div class="meter" hidden>
+        <span class="blocks" aria-hidden="true"><b></b><span>░░░░░░░░░░░░░░░░░░░░░░░░░░░░</span></span>
+        <output aria-label="阅读进度" aria-live="off">00%</output>
+      </div>
+      <div class="rail-time">{% include duration.html body=content %} READ</div>
+      {% include article-share.html %}
+    </aside>
+    <div class="reading">
+      <div class="prose">{{ content }}</div>
     </div>
-    {%- endif -%}
-
-    {%- assign result = hidden | where_exp: "item", "item == 'comments'" -%}
-    {%- if result.size == 0 -%}
-    <div class="post-comments">
-      {%- if page.comments != false -%}
-
-      {%- if site.disqus.shortname -%}
-      {%- include extensions/comments/disqus.html -%}
-      {%- endif -%}
-
-      {%- if site.gitment.username -%}
-      {%- include extensions/comments/gitment.html -%}
-      {%- endif -%}
-
-      {%- if site.utterances.repo -%}
-      {%- include extensions/comments/utterances.html -%}
-      {%- endif -%}
-
-      {%- endif -%}
-    </div>
-    {%- endif -%}
-
-  </section>
-</div>
+  </div>
+</article>
+{% include related.html %}
+{% include sky.html %}

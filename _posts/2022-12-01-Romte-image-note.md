@@ -1,7 +1,9 @@
 ---
 layout: post
-title: 遥感语义分割
-subtitle: 语义分割的初步介绍和认识
+title: 遥感影像中的语义分割
+subtitle: 从像素分类到全卷积网络，梳理图像分割的几种思路。
+topic: 技术笔记
+print: field
 categories: markdown
 tags: [Science Research]
 ---

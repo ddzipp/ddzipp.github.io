@@ -1,27 +1,72 @@
-<!DOCTYPE html>
-<html lang="{{ page.lang | default: site.lang | default: "en" }}">
-
-  {%- include head.html -%}
-
-  <body>
-
-    {%- include views/header.html -%}
-
-    {%- include views/banner.html -%}
-
-    {%- include extensions/hashlocate.html -%}
-
-    {%- include extensions/theme-toggle.html -%}
-
-    {%- include extensions/click-to-top.html -%}
-
-    <main class="page-content" aria-label="Content">
-      <div class="wrapper">
-        {{ content }}
-      </div>
-    </main>
-
-    {%- include views/footer.html -%}
-
-  </body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
+  <meta name="description" content="{{ page.subtitle | default: site.description | strip_newlines | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {% if site.show_drafts %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="icon" href="{{ '/assets/placeholder.svg' | relative_url }}">
+  <link rel="preload" as="font" type="font/woff2" href="{{ '/assets/fonts/jetbrains-mono.woff2' | relative_url }}" crossorigin>
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+  <script>
+    try {
+      const theme = localStorage.getItem('ddzipp.scheme')
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+      if (localStorage.getItem('ddzipp.still') === 'yes') document.documentElement.setAttribute('data-still', '')
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/log.css' | relative_url }}">
+  <script defer src="{{ '/assets/log.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/finder.js' | relative_url }}"></script>
+  {% if page.layout == 'post' %}
+  <link rel="stylesheet" href="{{ '/assets/reader.css' | relative_url }}">
+  <script defer src="{{ '/assets/reader.js' | relative_url }}"></script>
+  {% if page.md_url %}<link rel="alternate" type="text/markdown" href="{{ page.md_url | relative_url }}">{% endif %}
+  {% endif %}
+  {% unless page.url == '/terminal/' %}<script defer src="{{ '/assets/octopus.js' | relative_url }}"></script>{% endunless %}
+</head>
+<body id="top" class="{% if page.url == '/terminal/' %}command-view{% else %}{{ page.layout }}{% endif %}">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="top grid">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
+      {% unless page.url == '/terminal/' %}{% include octopus.html %}{% endunless %}
+      <img src="{{ '/assets/placeholder.svg' | relative_url }}" alt="" width="54" height="42">
+    </a>
+    <nav id="nav" aria-label="主导航">
+      {% for link in site.nav %}
+      <a href="{{ link.href | relative_url }}" aria-keyshortcuts="{{ link.key }}" aria-label="{{ link.label }} ({{ link.key }})"{% if page.url == link.href %} aria-current="page"{% endif %}><kbd>[{{ link.key }}]</kbd> <span>{{ link.label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="actions">
+      <button class="open-finder" aria-keyshortcuts="Control+k Meta+k" aria-label="全站搜索" aria-haspopup="dialog" aria-controls="finder" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      </button>
+      <button class="scheme" aria-label="深色模式" aria-pressed="false" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="moon"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+      <a class="subscribe" href="{{ '/feed.xml' | relative_url }}">订阅 RSS <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="19" r="1.2" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
+      <button class="menu" aria-controls="nav" aria-label="导航菜单" aria-expanded="false" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">{{ content }}</main>
+  {% include finder.html %}
+  <div id="notice" role="status" aria-atomic="true"></div>
+  {% unless page.url == '/terminal/' %}
+  <footer>
+    <div class="grid foot">
+      <span>© {{ site.time | date: "%Y" }} {{ site.author | escape }}</span>
+      <a href="https://github.com/{{ site.handle }}">GitHub ↗</a>
+      <a href="mailto:{{ site.email | escape }}">Email ↗</a>
+      <a href="{{ '/feed.xml' | relative_url }}">RSS ↗</a>
+      <button class="motion-switch" aria-pressed="false" hidden>暂停动效</button>
+      <a href="#top" class="up">TOP ↑</a>
+    </div>
+  </footer>
+  {% endunless %}
+</body>
 </html>

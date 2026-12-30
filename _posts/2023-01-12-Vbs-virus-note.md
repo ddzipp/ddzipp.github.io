@@ -1,7 +1,9 @@
 ---
 layout: post
-title: Vbs脚本病毒
-subtitle: Vbs脚本病毒的介绍以及学习笔记
+title: VBS 脚本病毒学习笔记
+subtitle: 整理 VBS 脚本病毒的特点、发展历史与运行原理。
+topic: 课程笔记
+print: orbit
 categories: markdown
 tags: [Vbs virus]
 ---
@@ -10,7 +12,6 @@ tags: [Vbs virus]
 
 
 
-# Vbs脚本病毒学习笔记（1）
 
 ## 1.Vbs脚本病毒的特点以及发展现状
 
