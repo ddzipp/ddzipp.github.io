@@ -60,7 +60,8 @@ html:has(.post-head) { scroll-padding-top: 0 }
   color: var(--muted);
   margin-right: 9px;
 }
-.contents a[aria-current], .rail :is(a,button):hover { color: var(--ink) }
+.contents a[aria-current] { color: var(--accent); font-weight: 600 }
+.rail :is(a,button):hover { color: var(--ink) }
 .contents a[aria-current]::before { color: var(--accent) }
 .branches {
   display: grid;
@@ -85,26 +86,60 @@ html:has(.post-head) { scroll-padding-top: 0 }
 .copy span + span, .copy.copied span:first-child { display: none }
 .copy.copied span + span { display: inline; color: var(--accent) }
 .markdown-tools .copy { min-width: 12ch }
-.prose { line-height: 1.86; color: var(--text) }
-.prose :is(h2, h3, h4) { scroll-margin-top: 2rem; color: var(--ink); font-weight: 580; margin: 2em 0 1em }
-.prose h2 { font-size: 23px }
-.prose h3 { font-size: 19px }
+/* Markdown. Use monospace for Latin text, with native CJK glyphs. */
+.prose {
+  --reader-font: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", var(--sans);
+  font: 16px/1.95 var(--reader-font);
+  text-autospace: normal;
+  color: color-mix(in srgb, var(--ink) 75%, var(--text));
+  text-wrap: pretty;
+}
+.prose :is(h2,h3,h4,h5,h6) {
+  scroll-margin-top: 2rem;
+  color: var(--ink);
+  font-weight: 650;
+  margin: 2.1em 0 .8em;
+  line-height: 1.48;
+}
+.prose h2 { font-size: 24px; padding-bottom: .45em; border-bottom: 1px dashed var(--line) }
+.prose h3 { font-size: 20px }
+.prose h4 { font-size: 17px }
+.prose :is(h2,h3) + :is(h3,h4) { margin-top: 1.2em }
 .prose > :first-child { margin-top: 0 }
-.prose > :last-child { margin-bottom: 0 }
-.prose :is(h2, h3):focus { outline: none }
-.prose p, .prose > ul, .prose > ol { max-width: 666px; margin-bottom: 1em }
-.prose :is(ul,ol) { padding-left: 1.45em }
-.prose li + li { margin-top: 6px }
-.prose strong { color: var(--ink) }
-.prose a { color: var(--ink); text-decoration-color: var(--muted); transition: text-decoration-color .15s }
-.prose a:hover { text-decoration-color: transparent }
-.prose pre, .prose table { display: block; overflow-x: auto; max-width: 100% }
-.prose table { border-collapse: collapse; font-size: .94em }
-.prose td, .prose th { border: 1px solid var(--line); padding: 8px 12px; text-align: start; vertical-align: top }
-.prose th { color: var(--ink); background: var(--surface) }
-.prose code { font: .88em/1.7 var(--mono), var(--sans); color: var(--ink); background: var(--surface); padding: .1em .24em }
-.prose hr { border: 0; border-top: 1px solid var(--line) }
-.prose img { margin-inline: auto }
+.prose > :last-child, .prose :is(li,blockquote) > :last-child { margin-bottom: 0 }
+.prose :is(h2,h3):focus { outline: none }
+.prose p, .prose > ul, .prose > ol { margin-bottom: 1.2em }
+.prose :is(ul,ol) { padding-left: 1.7em }
+.prose li { padding-left: .25em }
+.prose ul { list-style-type: square }
+.prose li::marker { color: var(--accent); font: 600 .9em var(--mono) }
+.prose li + li, .prose li > :is(ul,ol) { margin-top: .4em }
+.prose strong { color: var(--ink); font-weight: 700 }
+.prose a { text-decoration-color: var(--tile); text-decoration-thickness: 1px }
+.prose a:hover { text-decoration-thickness: 2px }
+.prose .section-link { text-decoration: none; padding-right: .48em; color: var(--accent); user-select: none }
+.section-link::before, .prose h2:not(:has(.section-link))::before { content: "#" }
+h3 .section-link::before, .prose h3:not(:has(.section-link))::before { content: "##"; font-size: .84em }
+.prose :is(h2,h3):not(:has(.section-link))::before { color: var(--accent); padding-right: .48em }
+.prose .section-link:hover, .prose :target .section-link { color: var(--ink) }
+.prose blockquote { margin-inline: 0; background: var(--surface); padding: .9em 1.2em; color: var(--text) }
+.prose blockquote > :first-child { margin-top: 0 }
+.prose pre, .prose table { display: block; overflow-x: auto; max-width: 100%; scrollbar-width: thin }
+.prose table { border-collapse: collapse; font-size: .9em; line-height: 1.65 }
+.prose td, .prose th { border: 1px solid var(--line); padding: 9px 14px; text-align: start; vertical-align: top; overflow-wrap: normal }
+.prose th { color: var(--ink); background: var(--surface); white-space: nowrap }
+.prose tbody tr:hover { background: color-mix(in srgb, var(--tile) 9%, transparent) }
+.prose :not(pre) > code, .prose kbd {
+  font: .9em/1.6 var(--reader-font);
+  text-autospace: no-autospace;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: .08em .32em;
+}
+.prose kbd { color: var(--ink); border-bottom-width: 3px }
+.prose hr { border: 0; border-top: 1px dashed var(--muted); margin-block: 2.5em }
+.prose img { margin: 1.6em auto; border: 1px solid var(--line) }
 .prose div.highlight, .prose figure.highlight { margin: 0 }
 .snippet, .demo { margin: 26px 0; background: var(--surface); border: 1px solid var(--line); max-width: 100%; overflow: hidden }
 .snippet-bar, .demo figcaption {
@@ -118,6 +153,7 @@ html:has(.post-head) { scroll-padding-top: 0 }
   padding: 5px 18px;
 }
 .snippet-bar > span { color: var(--ink); letter-spacing: .04em }
+.snippet-bar > span::before { content: ">_"; margin-right: 1ch; color: var(--accent); font-weight: 700 }
 .snippet-bar span span { color: var(--muted); margin-left: 12px; letter-spacing: normal }
 .snippet-bar button, .demo button { padding: 5px 0; color: var(--text); text-align: right; min-width: 3.5em; font-size: 13px }
 .snippet-bar button:hover, .demo button:hover { color: var(--accent) }
@@ -125,17 +161,43 @@ html:has(.post-head) { scroll-padding-top: 0 }
   margin: 0;
   padding: 18px;
   tab-size: 4;
-  font: 14px/1.68 var(--mono), var(--sans);
+  font: 14px/1.75 var(--reader-font);
+  text-autospace: no-autospace;
   background: var(--surface);
   color: var(--ink);
   overflow-wrap: normal;
+  white-space: pre;
 }
 .prose pre:focus-visible { outline-offset: -2px }
 .prose pre code { background: transparent; font: inherit; padding: 0 }
+.snippet:not(.prompt), .prose pre:not(.prompt pre) {
+  --ink: #f2efe6;
+  --text: #deddd7;
+  --surface: #1c1e20;
+  --muted: #a1a7ae;
+  --line: #393d40;
+  --accent: #ffab80;
+  color-scheme: dark;
+}
+.snippet:not(.prompt) .snippet-bar { background: #24272a }
+.prose pre[data-lines] { display: flex; align-items: flex-start }
+.prose pre[data-lines]::before {
+  content: attr(data-lines) / "";
+  flex: none;
+  text-align: right;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  padding-right: 1.2ch;
+  margin-right: 1.6ch;
+  user-select: none;
+}
 .prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.8 }
-.highlight :is(.k, .kt, .kd, .kn, .o, .nt, .s, .s1, .s2) { color: var(--accent) }
-.highlight :is(.c, .c1, .cm, .cp) { color: var(--muted) }
-.highlight :is(.nf, .nb, .mi, .m, .na) { color: var(--text); font-weight: 600 }
+.prompt { border-left: 3px solid var(--tile) }
+.highlight :is(.k,.kt,.kd,.kn,.o,.nt,.cp) { color: #ffab80 }
+.highlight :is(.s,.s1,.s2,.se,.sh) { color: #a8dcb5 }
+.highlight :is(.c,.c1,.cm) { color: var(--muted); font-style: italic }
+.highlight :is(.nf,.nb,.na,.nc) { color: #91d4ec }
+.highlight :is(.mi,.m,.mf,.mh) { color: #d0b8ff }
 .demo video { width: 100%; height: auto; display: block }
 .demo figcaption { border: none; border-top: 1px solid var(--line); padding-block: 9px }
 .demo figcaption span { flex: 1; min-width: 0 }

@@ -34,7 +34,7 @@ const siteUI = (() => {
     const paused = read('still') === 'yes'
     root.toggleAttribute('data-still', paused)
     if (motionSwitch) {
-      motionSwitch.hidden = reduce.matches || !document.querySelector('.sky')
+      motionSwitch.hidden = reduce.matches || !document.querySelector('.sky,.patrol')
       motionSwitch.setAttribute('aria-pressed', paused)
       motionSwitch.textContent = paused ? '恢复动效' : '暂停动效'
     }

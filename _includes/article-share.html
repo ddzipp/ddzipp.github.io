@@ -19,10 +19,8 @@
       <template id="local-markdown"># {{ page.title | escape }}
 
 {{ source_body | escape }}</template>
-      <button id="copy-markdown" type="button" hidden>复制 Markdown</button>
-    {% else %}
-      <a id="copy-markdown" href="https://raw.githubusercontent.com/{{ site.handle }}/{{ site.handle }}.github.io/main/{{ page.path | uri_escape }}">查看 Markdown</a>
     {% endif %}
+    <a id="copy-markdown" href="https://raw.githubusercontent.com/{{ site.handle }}/{{ site.handle }}.github.io/main/{{ page.path | uri_escape }}">查看 Markdown</a>
     {% endif %}
   </div>
 </div>

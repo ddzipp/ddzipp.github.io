@@ -25,6 +25,11 @@
     const link = document.createElement('a')
     link.href = '#' + encodeURIComponent(section.id)
     link.textContent = link.title = section.textContent.trim()
+    const anchor = document.createElement('a')
+    anchor.className = 'section-link'
+    anchor.href = link.hash
+    anchor.setAttribute('aria-label', '链接到 ' + link.title)
+    section.prepend(anchor)
     if (section.tagName === 'H2' || !parent) {
       tree.append(link)
       if (section.tagName === 'H2') parent = link
@@ -180,6 +185,12 @@
       const copy = document.createElement('button')
       copy.type = 'button'
       kind.textContent = prompt ? 'PROMPT' : 'CODE'
+      if (!prompt && code !== pre) {
+        const lines = code.textContent.replace(/\n$/, '').split('\n').length
+        if (lines > 1) {
+          pre.dataset.lines = Array.from({length:lines}, (_, i) => i + 1).join('\n')
+        }
+      }
       if (!prompt) {
         const type = document.createElement('span')
         const names = {plaintext:'Text', text:'Text', sh:'Shell', bash:'Bash', python:'Python', js:'JavaScript', javascript:'JavaScript', json:'JSON', html:'HTML', css:'CSS', c:'C', cpp:'C++', yaml:'YAML'}

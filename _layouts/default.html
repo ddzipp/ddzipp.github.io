@@ -25,6 +25,7 @@
   <script defer src="{{ '/assets/reader.js' | relative_url }}"></script>
   {% if page.md_url %}<link rel="alternate" type="text/markdown" href="{{ page.md_url | relative_url }}">{% endif %}
   {% endif %}
+  <script defer src="{{ '/assets/octopus.js' | relative_url }}"></script>
 </head>
 <body id="top" class="{% if page.url == '/terminal/' %}command-view{% else %}{{ page.layout }}{% endif %}">
   <a class="skip" href="#main">跳到正文</a>
