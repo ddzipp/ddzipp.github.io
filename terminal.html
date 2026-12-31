@@ -5,8 +5,14 @@ title: Terminal
 ---
 <section class="terminal" aria-label="文章终端">
   <h1><span class="sr">{{ site.title | escape }}</span>{% include wordmark.html %}</h1>
-  <p class="hint" hidden>输入 <button data-command="/help">/help</button> 查看命令，或输入关键词搜索文章。</p>
-  {% include filters.html %}
+  <form hidden>
+    <label for="command">❯</label>
+    <input id="command" aria-label="搜索文章或输入命令" placeholder="输入关键词搜索文章" autocomplete="off" autocapitalize="none" spellcheck="false" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
+    <button type="button" class="slash" aria-label="查看命令">/ 命令</button>
+    <button aria-label="执行">↵</button>
+  </form>
+  <div id="suggestions" role="listbox" aria-label="命令建议" hidden></div>
+  <div role="status"></div>
   <div class="term-posts">
     {% for post in site.posts %}
     <a class="term-post" data-topic="{{ post.topic | escape }}" data-summary="{{ post.subtitle | escape }}" href="{{ post.url | relative_url }}">
@@ -17,18 +23,4 @@ title: Terminal
     </a>
     {% endfor %}
   </div>
-  <div class="responses">
-    <div id="help" hidden>
-      <span><button data-command="/posts">/posts</button> 列出全部文章</span>
-      <span><button data-command="/open 1">/open 1</button> 打开第 1 篇</span>
-      <span><button data-command="/about">/about</button> 关于我</span>
-      <span><button data-command="/home">/home</button> 回首页</span>
-    </div>
-    <div role="status"></div>
-  </div>
-  <form hidden>
-    <label for="command">{{ site.handle }}:~$</label>
-    <input id="command" aria-label="输入博客命令或搜索关键词" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button aria-label="执行命令">↵</button>
-  </form>
 </section>

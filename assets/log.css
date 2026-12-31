@@ -135,15 +135,29 @@ h1,h2,h3 { font-weight: 550; line-height: 1.38; text-wrap: balance; overflow-wra
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font: 14px/1.5 var(--mono);
-  transition: opacity .2s;
+  transition: color .15s, transform .08s;
 }
-.story:hover { color: var(--text) }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still]) .story:active { transform: translateY(1px) }
+}
+.story h2, .story .glyph { transition: color .16s }
+.story .duration::after {
+  content: "↗";
+  display: inline-block;
+  margin-left: 7px;
+  opacity: 0;
+  color: var(--accent);
+  transition: opacity .18s, transform .18s;
+}
+.story:focus-visible h2, .story:not(.featured):focus-visible .glyph { color: var(--accent) }
+.story:focus-visible .duration::after { opacity: 1; transform: translate(2px,-3px) }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s }
 .story h2 { color: var(--ink); font: 420 18px/1.55 var(--sans); margin-right: 20px; word-break: keep-all }
 .tile, .glyph { display: block }
 .glyph { width: 32px; height: auto }
 .story-body, .metadata { display: contents }
 .story .duration { grid-area: 1 / 4; text-align: right }
-.story :is(.category, .flag, .byline) { display: none }
+.story :is(.category, .flag, .summary) { display: none }
 .story.featured {
   grid-template-columns: var(--lead) minmax(0, 1fr);
   padding-block: 20px;
@@ -169,16 +183,23 @@ h1,h2,h3 { font-weight: 550; line-height: 1.38; text-wrap: balance; overflow-wra
 .flag { background: var(--ink); color: var(--paper); border: 1px solid var(--ink) }
 .category { border: 1px solid var(--line) }
 .story.featured .duration { margin-left: auto }
-.story.featured time { display: none }
+.story.featured time { margin-left: 18px }
 .story.featured h2 { font: 580 clamp(24px, 2vw, 32px)/1.4 var(--sans); margin: 0; letter-spacing: -.02em }
-.story.featured .byline { display: block; font: 16px/1.4 var(--sans); color: var(--text) }
+.story .summary { font: 16px/1.65 var(--sans); color: var(--text); overflow-wrap: anywhere }
+.story.featured .summary { display: block }
+.searching .story:not(.featured) .summary { display: block; grid-area: 2 / 3 / 3 / -1; margin-top: 5px; font-size: 14px }
+#hits small { display: block; margin-top: 3px; font: 13px/1.6 var(--sans); opacity: .85 }
+:is(#hits, .stories) mark { color: inherit; background: color-mix(in srgb, var(--tile) 32%, transparent) }
 .catalog-end { padding: 19px 0 12px var(--lead); display: flex; gap: 14px; justify-content: space-between }
 #empty { padding: 32px 0; color: var(--muted); border-bottom: 1px solid var(--line) }
 #empty button, .prose a { text-decoration: underline; color: var(--accent); text-underline-offset: 4px }
 @media (hover: hover) {
-  .stories:has(.story:hover) .story:not(:hover, :focus-visible) { opacity: .35 }
-  .story:hover .glyph { color: var(--ink) }
-  .story.featured:hover .glyph { color: #181614 }
+  .story:hover h2, .story:not(.featured):hover .glyph { color: var(--accent) }
+  .story:hover .duration::after { opacity: 1; transform: translate(2px,-3px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story.featured:is(:hover, :focus-visible) .glyph { animation: lift .32s steps(2) }
+  @keyframes lift { 50% { transform: translateY(-4px) } }
 }
 
 /* Pixel sky */
@@ -218,22 +239,36 @@ body:not(.home, .post) .foot { margin-top: 86px }
   font: 15px/1.75 var(--mono), var(--sans);
 }
 .wordmark { display: block; width: min(392px, 92%); height: auto }
-.terminal label, .terminal [data-command] { color: var(--accent) }
-.terminal .hint { margin: 22px 0 40px; color: var(--text) }
-.terminal .filters { margin-bottom: 13px; border-bottom: 1px solid var(--line) }
-.terminal [data-command] { text-decoration: underline; text-underline-offset: 4px }
+.terminal .wordmark { width: min(244px, 72%) }
+.terminal form {
+  display: flex; align-items: center; gap: 12px; margin: 32px 0 14px;
+  border-block: 1px solid var(--line); padding: 8px 4px; background: var(--paper);
+  position: sticky; top: var(--nav); z-index: 1;
+}
+.terminal form:focus-within { border-color: var(--muted) }
+.terminal label { font-size: 20px; color: var(--accent) }
+.terminal input { min-width: 0; flex: 1; outline: 0; caret-color: var(--tile); caret-shape: block; font-size: 16px }
+.terminal form button { font-size: 21px; color: var(--muted); min-height: 34px }
+.terminal form .slash { font-size: 13px; white-space: nowrap }
+.terminal form button:hover { color: var(--accent) }
+.terminal [role=status] { color: var(--muted); font-size: 13px; white-space: pre-wrap }
+.terminal [role=status]:not(:empty) { padding: 10px 4px }
+#suggestions button {
+  display:grid; grid-template-columns: 14px 10ch 1fr; gap:10px; padding:8px;
+  width:100%; text-align:left; color:var(--muted); font-size:14px;
+}
+#suggestions button::before { content:"❯"; visibility:hidden }
+#suggestions button span { color:var(--ink) }
+#suggestions button[aria-selected=true]::before { visibility:visible }
+#suggestions button:hover, #suggestions button[aria-selected=true], .term-post.chosen {
+  background:color-mix(in srgb,var(--tile) 10%,transparent); color:var(--accent);
+}
+#suggestions button[aria-selected=true] span { color:inherit }
 .term-post { display: grid; grid-template-columns: 54px 138px 1fr auto; gap: 10px; padding: 7px 4px }
 .term-post :is(.num, .duration, time) { color: var(--muted) }
 .term-post:is(:hover,:focus-visible), .term-post:is(:hover,:focus-visible) :is(span, time) { background: var(--ink); color: var(--paper) }
 .num::before { content: "[" }
 .num::after { content: "]" }
-.responses { margin-top: auto; padding-top: 24px }
-.terminal form { display: flex; align-items: center; gap: 13px; border-block: 1px solid var(--muted); padding: 11px 0; background: var(--paper); position: sticky; bottom: 0; margin-top: 20px }
-.terminal input { min-width: 0; flex: 1; outline: 0; caret-color: var(--tile); font-size: 16px }
-.terminal form:focus-within { border-color: var(--accent) }
-.terminal form button { width: 40px; font-size: 22px }
-.terminal [role=status], #help { color: var(--muted); font-size: 14px }
-#help { display: flex; flex-wrap: wrap; gap: 9px 22px; margin-bottom: 16px }
 @media (min-width: 901px) {
   .command-view { display: grid; grid-template-columns: 238px minmax(0, 1fr) }
   .command-view .top {
@@ -250,6 +285,7 @@ body:not(.home, .post) .foot { margin-top: 86px }
   }
   .command-view #nav { display: flex; flex-direction: column; gap: 2px; margin-top: auto; font-size: 14px }
   .command-view .terminal { min-height: 100dvh; margin-left: var(--side) }
+  .terminal form { top: 0 }
   .command-view .skip:focus { position: fixed; z-index: 10; background: var(--paper) }
 }
 
@@ -286,10 +322,12 @@ body:not(.home, .post) .foot { margin-top: 86px }
   .story.featured .story-body { min-height: 0; gap: 8px }
   .story.featured .metadata { order: 1; gap: 14px; flex-wrap: wrap }
   .story.featured .flag { position: absolute; top: 18px; right: 0 }
-  .story.featured time { display: block }
+  .story.featured time { margin: 0 }
   .story.featured .duration { margin: 0 }
   .story.featured .category { order: 1; border: 0; padding: 0 }
-  .story.featured .byline { font-size: 14px }
+  .story.featured .summary { font-size: 15px }
+  .searching .story:not(.featured) .summary { grid-area: 3 / 2 / 4 / -1; margin: 0 }
+  .story .duration::after { margin-left: 4px }
   .catalog-end { padding-left: 0 }
   .sky { margin-top: 38px }
   .foot { display: flex; flex-wrap: wrap; gap: 12px 22px; font-size: 12px; padding: 28px 0 }
@@ -314,7 +352,8 @@ body:not(.home, .post) .foot { margin-top: 86px }
   .post-head h1 { font-size: 27px }
   .post-head p { font-size: 16px }
   .terminal { padding: 32px 0 14px; font-size: 14px }
-  .terminal .hint { text-wrap: balance; margin-bottom: 26px }
+  .terminal input::placeholder { font-size: 12px }
+  .terminal form { margin-top:22px }
   .term-post { grid-template-columns: 35px auto 1fr; gap: 4px 9px; padding-block: 10px }
   .term-post .num { grid-area: 1 / 1 / 3 / 2 }
   .term-post time { grid-area: 2 / 2; font-size: 12px }
@@ -391,7 +430,7 @@ body:not(.home, .post) .foot { margin-top: 86px }
 .topic-pop button:hover { background: var(--surface) }
 .topic-pop button:focus-visible { outline-offset: -2px }
 @media (hover:none) {
-  .stories:has(.tapped) .story:not(.tapped), .related-list:has(.tapped) .related-row:not(.tapped) { opacity: .35 }
+  .related-list:has(.tapped) .related-row:not(.tapped) { opacity: .35 }
 }
 
 /* Local command palette */
@@ -408,12 +447,14 @@ body:has(#finder[open]) { overflow: hidden }
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
-  box-shadow: 0 20px 70px #0a09082e;
+  box-shadow: 0 10px 36px #0002;
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--ink) 24%, transparent);
   overflow: visible;
   font: 13px/1.55 var(--mono), var(--sans);
 }
 #finder[open] { display: flex; flex-direction: column; animation: finder-in .18s var(--ease) }
-#finder::backdrop { background: rgba(12, 12, 11, .5); backdrop-filter: blur(9px) }
+#finder::backdrop { background: #1112; backdrop-filter: blur(2px) }
 @keyframes finder-in { from { opacity: 0; transform: translateY(-6px) } }
 .finder-bar, .finder-foot {
   display: flex;
@@ -435,8 +476,6 @@ body:has(#finder[open]) { overflow: hidden }
 .finder-entry input { min-width: 0; flex: 1; outline: 0; caret-color: var(--accent) }
 .finder-entry input::placeholder { color: var(--muted); opacity: 1 }
 .finder-entry:focus-within label { color: var(--accent) }
-#finder .filters { flex: none; margin: 0 18px; border-bottom: 1px solid var(--line) }
-#finder .filters > button { min-height: 38px; padding-bottom: 9px; font-size: 13px }
 #hits { overflow-y: auto; overscroll-behavior: contain; padding: 8px; scrollbar-width: thin }
 #hits a {
   padding: 10px;
@@ -476,20 +515,18 @@ body:has(#finder[open]) { overflow: hidden }
   #hits span:nth-child(3), .finder-foot .keys { display: none }
   #hits span:last-child { font-size: 11px }
   .finder-foot { padding: 8px 14px }
-  #finder .filters { margin-inline: 14px; gap: 13px }
 }
 #finder.keyboard { max-height: calc(var(--visible-height) - 20px) }
 #finder.keyboard .finder-bar { cursor: default }
 #finder.keyboard .finder-foot .keys { display: none }
 @media (max-height:400px) {
   .finder-bar { padding-block: 0 }
-  #finder .filters > button { padding-bottom: 4px; min-height: 27px }
   .finder-entry { padding-block: 7px }
 }
 
 /* Shared pixel mark */
 .octopus { width: 58px; height: auto; display: block; overflow: visible }
-.brand .octopus { width: 58px }
+.brand .octopus { width: 60px }
 .motion-switch { justify-self: start; white-space: nowrap }
 .patrol { position: relative; flex: 1; height: 62px }
 .walker { position: absolute; bottom: -2px; right: 0; width: 68px; --gaze: -1px }
@@ -498,11 +535,11 @@ body:has(#finder[open]) { overflow: hidden }
 .walker.reverse { --gaze: 1px }
 .walker.waving .face { transform: none }
 @media (prefers-reduced-motion:no-preference) {
-  .waving .tentacle.right { transform-origin: 75% 60%; animation: salute 1.42s steps(3) }
+  .waving .tentacle.right { transform-origin: 80% 45%; animation: salute 1.42s steps(3) }
   @keyframes salute {
     0%, 100% { transform: rotate(0deg) }
-    24%, 55%, 84% { transform: rotate(-107deg) }
-    40%, 70% { transform: rotate(-58deg) }
+    24%, 55%, 84% { transform: rotate(-70deg) }
+    40%, 70% { transform: rotate(-30deg) }
   }
   .walker { animation: cross var(--journey, 18s) linear infinite alternate paused }
   .walker .step { animation: pace .44s steps(2) infinite alternate paused }
@@ -512,7 +549,7 @@ body:has(#finder[open]) { overflow: hidden }
   @keyframes pace { to { transform: translateY(-2px) } }
 }
 @media (max-width: 900px) {
-  .brand .octopus { width: 46px }
+  .brand .octopus { width: 48px }
   .walker { width: 52px }
   .patrol { height: 48px }
 }

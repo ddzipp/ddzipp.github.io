@@ -13,25 +13,25 @@ layout: default
   <section class="catalog" aria-label="文章列表">
     <div class="toolbar">
       {% include filters.html %}
-      <button class="search" aria-expanded="false" aria-controls="searchbox" aria-keyshortcuts="S /" aria-label="搜索文章" hidden><kbd>[S]</kbd> SEARCH</button>
+      <button class="search" aria-expanded="false" aria-controls="searchbox" aria-keyshortcuts="S" aria-label="搜索文章" hidden><kbd>[S]</kbd> SEARCH</button>
       <div id="searchbox" role="search" hidden>
-        <input type="search" aria-label="搜索标题、摘要和主题" placeholder="搜索文章…" autocomplete="off">
+        <input type="search" aria-label="搜索标题、摘要、主题、标签或作者" placeholder="搜索文章…" autocomplete="off">
         <button class="close-search" aria-label="关闭搜索">[ESC]</button>
       </div>
     </div>
     <div class="stories">
       {% for post in site.posts %}
-      <a href="{{ post.url | relative_url }}" class="story{% if forloop.first %} featured{% endif %}" data-topic="{{ post.topic | escape }}" data-summary="{{ post.subtitle | escape }}">
+      <a href="{{ post.url | relative_url }}" class="story{% if forloop.first %} featured{% endif %}" data-topic="{{ post.topic | escape }}" data-author="{{ post.author | default: site.author | escape }}" data-tags="{{ post.tags | join: ' ' | escape }}">
         <span class="tile">{% include glyph.html type=post.print %}</span>
         <div class="story-body">
           <div class="metadata">
-            <span class="flag">{% if post.draft %}草稿{% else %}精选{% endif %}</span>
+            <span class="flag">{% if post.draft %}草稿{% else %}最新{% endif %}</span>
             <span class="category">{{ post.topic | escape }}</span>
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
             {% include duration.html body=post.content %}
           </div>
           <h2>{{ post.title | escape }}</h2>
-          <span class="byline">{{ site.author | escape }}</span>
+          {% if post.subtitle %}<p class="summary">{{ post.subtitle | escape }}</p>{% endif %}
         </div>
       </a>
       {% endfor %}

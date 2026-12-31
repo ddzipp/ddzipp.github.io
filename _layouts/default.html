@@ -18,7 +18,10 @@
     } catch {}
   </script>
   <link rel="stylesheet" href="{{ '/assets/log.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/effects.css' | relative_url }}">
+  <script defer src="{{ '/assets/effects.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/log.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/commands.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/finder.js' | relative_url }}"></script>
   {% if page.layout == 'post' %}
   <link rel="stylesheet" href="{{ '/assets/reader.css' | relative_url }}">
@@ -39,7 +42,7 @@
       {% endfor %}
     </nav>
     <div class="actions">
-      <button class="open-finder" aria-keyshortcuts="Control+k Meta+k" aria-label="全站搜索" aria-haspopup="dialog" aria-controls="finder" hidden>
+      <button class="open-finder" aria-keyshortcuts="Control+k Meta+k" aria-label="全站搜索与命令" aria-haspopup="dialog" aria-controls="finder" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
       </button>
       <button class="scheme" aria-label="深色模式" aria-pressed="false" hidden>
@@ -53,6 +56,8 @@
     </div>
   </header>
   <main id="main">{{ content }}</main>
+  <canvas id="dust" aria-hidden="true" hidden></canvas>
+  <button class="companion" aria-label="小章鱼，拖动移动，点击互动，按 Escape 收起" hidden>{% include octopus.html %}</button>
   {% include finder.html %}
   <div id="notice" role="status" aria-atomic="true"></div>
   {% unless page.url == '/terminal/' %}

@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 14" shape-rendering="crispEdges">
-  <path fill="#d97757" d="M2 2h14v4h2v3h-2v1h-1v3h-2v-3h-1v3h-2v-3H8v3H6v-3H5v3H3v-3H2V9H0V6h2z"/>
-  <path fill="#211916" d="M5 5h1v3H5zm7 0h1v3h-1z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+  <g fill="#d97757">
+    <path d="M0 6h5v4H1V9H0z"/>
+    <path d="M19 6h5v3h-1v1h-4z"/>
+    <path d="M4 11h3v6H4zm9 0h2v5h-2z"/>
+    <path d="M9 11h2v5H9zm8 0h3v6h-3z"/>
+    <path d="M5 1h14v1h1v11H4V2h1z"/>
+  </g>
+  <g fill="#211916">
+    <path d="M6 4h2v2H6zm10 0h2v2h-2z"/>
+    <path fill="#ffad83" d="M5 7h3v1H5zm11 0h3v1h-3z"/>
+  </g>
 </svg>

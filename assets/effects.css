@@ -1,0 +1,148 @@
+/* Cross-document snapshots only pair the selected story and article. */
+@view-transition { navigation: auto }
+.shared-story .tile { view-transition-name: article-icon }
+.shared-story :is(h1,h2) { view-transition-name: article-title }
+.post-head.from-story :is(.tile,h1) { animation: none }
+.story.shared-story .tile { width: fit-content }
+@media (prefers-reduced-motion:no-preference) {
+  .from-story + .body-grid .contents nav > a {
+    animation: tree-line .24s ease-out calc(.18s + var(--row) * 35ms) backwards;
+  }
+  @keyframes tree-line { from { opacity: 0; transform: translateX(-5px) } }
+}
+::view-transition-group(article-title), ::view-transition-group(article-icon) {
+  animation-duration: .42s;
+  animation-timing-function: cubic-bezier(.22,.78,.26,1);
+}
+::view-transition-image-pair(article-icon) { isolation: isolate }
+::view-transition-old(article-icon), ::view-transition-new(article-icon) { object-fit: contain }
+@media (max-width:900px) { .shared-story .tile { view-transition-name: none } }
+.wiping::view-transition-old(root), .wiping::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.wiping::view-transition-new(root) {
+  mask-image: var(--wipe);
+  mask-size: 600% 600%;
+  mask-repeat: no-repeat;
+  animation: pixel-reveal .6s steps(5) both;
+}
+@keyframes pixel-reveal {
+  0.000% { mask-position: 0% 0% }
+  14.286% { mask-position: 100% 0%; animation-timing-function: step-end }
+  17.143% { mask-position: 0% 20% }
+  31.429% { mask-position: 100% 20%; animation-timing-function: step-end }
+  34.286% { mask-position: 0% 40% }
+  48.571% { mask-position: 100% 40%; animation-timing-function: step-end }
+  51.429% { mask-position: 0% 60% }
+  65.714% { mask-position: 100% 60%; animation-timing-function: step-end }
+  68.571% { mask-position: 0% 80% }
+  82.857% { mask-position: 100% 80%; animation-timing-function: step-end }
+  85.714% { mask-position: 0% 100% }
+  100.000% { mask-position: 100% 100%; animation-timing-function: step-end }
+}
+.wiping .scheme svg { animation: spin-in .4s ease-out }
+@keyframes spin-in { from { transform: rotate(-90deg) scale(.55) } 75% { transform: scale(1.12) } }
+body { isolation: isolate }
+#dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; width: 100%; height: 100% }
+
+.finder-bar, .finder-foot { background: transparent }
+.finder-bar { justify-content: start; padding: 16px 20px; border: none; gap: 16px }
+.finder-bar pre { margin:0; color:var(--tile); font: 14px/.94 var(--mono); letter-spacing:-1px }
+.finder-bar div { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.finder-bar button { margin-left:auto }
+#finder-label { font-weight: 700; font-size:15px; margin-right:6px }
+.cwd { font-size:12px; margin-top:3px }
+.finder-entry { border-block: 1px solid var(--line); margin: 0 16px; padding: 12px 4px; gap:12px }
+.finder-entry label { color:var(--accent); font-size:20px; font-weight:700; line-height:1.2 }
+.finder-entry input { caret-shape:block }
+.commands { font: 13px var(--mono); color: var(--muted); white-space: nowrap }
+.commands:hover, .command-mode .commands { color:var(--accent) }
+#finder .console-output, #finder #hits { padding: 8px 10px; mask-image:linear-gradient(black 98%,transparent) }
+#finder #hits:has(a:last-child:nth-child(-n+8)) { mask-image:none }
+#finder #hits a { cursor:pointer; padding: 7px 10px; gap:10px; grid-template-columns:18px minmax(0,1fr) auto auto }
+#finder #hits a span:first-child { color:transparent }
+#finder #hits a span:nth-child(2) { font:14px/1.5 var(--mono),var(--sans) }
+#finder.command-mode #hits a { grid-template-columns:18px 12ch minmax(0,1fr) }
+#finder.command-mode #hits span:last-child { display:block; font:13px/1.5 var(--mono),var(--sans); text-align:left }
+#finder #hits a[aria-selected=true] { background:color-mix(in srgb,var(--tile) 11%,transparent) }
+#finder #hits a[aria-selected=true] span { background:transparent; color:var(--accent) }
+#finder #hits a[aria-selected=true] span:first-child { color:var(--accent) }
+#finder #hits a.numbered span:first-child { color:inherit }
+.finder-foot { border: none; padding-block: 8px 14px }
+@media(max-width:540px) {
+  .finder-bar { padding:14px; gap:10px }
+  .finder-bar pre { font-size:12px }
+  .finder-bar div span { display:none }
+  #finder #hits a { padding:9px 4px; gap:5px }
+  #finder.command-mode #hits a { grid-template-columns:12px 10ch minmax(0,1fr) }
+  #finder.command-mode #hits span:last-child { font-size:12px }
+  .finder-entry { margin:0 10px; gap:6px }
+  .finder-entry input::placeholder { font-size:13px }
+}
+#finder.keyboard .finder-bar pre, #finder.keyboard .cwd { display:none }
+#finder.keyboard .finder-bar { padding-block:2px }
+#finder.keyboard .finder-entry { padding-block:6px }
+#finder.keyboard .console-output { max-height:60px; overflow:auto }
+#finder.keyboard .finder-foot { padding-block:3px }
+:root[data-compact] .story { padding-block:10px }
+:root[data-compact] .story.featured .summary { display:none }
+:root[data-compact] .term-post { padding-block:5px }
+:root[data-compact] .prose { line-height:1.65 }
+:root .post .prose { font-size:var(--reader-size,17px) }
+
+.leave-zen, .zen :is(.top,.rail,.sky,footer,.companion) { display: none }
+.zen .leave-zen {
+  display: block; position: fixed; z-index: 6; right: 12px; top: 9px;
+  background: var(--paper); font-size: 12px; color: var(--muted); padding: 6px 10px;
+}
+.zen .post-head, .zen .body-grid { display: block; max-width: 700px }
+.zen .top-progress {
+  display: block; position: fixed; inset: 0 0 auto; height: 2px; transform-origin: left;
+  z-index: 9; background: var(--accent); pointer-events: none;
+}
+.zen .post-head { margin-top: 64px }
+
+.brand { position: relative }
+.companion {
+  position: fixed; width: 64px; height: 48px; bottom: 12px; right: 24px; z-index: 8; touch-action: none;
+  cursor: grab; user-select: none; filter: drop-shadow(0 3px 0 #0002);
+}
+.companion:active { cursor: grabbing }
+.companion .octopus { width: 64px; pointer-events: none }
+.command-view .headphones { display: block }
+.headphones { display: none }
+.companion.roaming .step { animation: stroll .36s steps(2) infinite alternate }
+.companion.roaming .even { animation-delay: -.36s }
+@keyframes stroll { to { transform: translateY(-2px) } }
+.companion[data-mood=sleep] .step { animation-play-state: paused }
+.companion .spark {
+  position: absolute; width: 5px; height: 5px; background: var(--tile); pointer-events: none;
+}
+:is(.brand,.companion)[data-note]::after {
+  content: attr(data-note); position: absolute; top: -9px; right: -12px;
+  color: var(--accent); background: var(--paper); font: bold 13px/1.1 var(--mono);
+  padding: 1px 3px; pointer-events: none;
+}
+[data-mood=sleep] .face path:first-child { transform: translateY(4px) scaleY(.28) }
+[data-mood=night] .face path:first-child { stroke: #242221; stroke-width: 2; fill: #a2e6b0; paint-order: stroke }
+[data-mood=jump] .octopus { animation: hop .46s steps(7) }
+[data-mood=arrive] .octopus { animation: land .55s steps(9) }
+[data-mood=sleep] .octopus { animation: resting 2s steps(4) infinite }
+@keyframes hop { 42% { transform: translateY(-11px) rotate(-8deg) } 75% { transform: translateY(2px) } }
+@keyframes land { 0% { transform: translateY(-62px) } 60% { transform: translateY(3px) } 80% { transform: translateY(-5px) } }
+@keyframes resting { 50% { transform: translateY(2px) scaleY(.94) } }
+
+.brand { cursor: grab; user-select: none; -webkit-touch-callout: none }
+.brand .octopus { pointer-events: none }
+.brand.detached .octopus { opacity: .18; filter: grayscale(1) }
+.brand.nearby { outline: 1px dashed var(--accent); outline-offset: 5px }
+.companion.held { cursor: grabbing }
+.companion.held .tentacle { animation: wiggle .26s steps(3) infinite alternate; transform-origin: center }
+.companion.held .right { animation-delay: -.26s }
+@keyframes wiggle { to { transform: rotate(14deg) } }
+[data-mood=blink] .face { animation: blink .45s steps(3); transform-origin: center 28% }
+@keyframes blink { 25%,55% { transform: scaleY(.12) } }
+:root[data-pet-off] .brand { cursor: pointer }
+:root[data-pet-off] .octopus, :root[data-pet-off] .octopus * { animation: none !important; transform: none }
+:root[data-pet-off] .brand::after { display:none }

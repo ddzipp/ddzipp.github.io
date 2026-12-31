@@ -23,6 +23,7 @@
       section.id = id
     }
     const link = document.createElement('a')
+    link.style.setProperty('--row', Math.min(i, 9))
     link.href = '#' + encodeURIComponent(section.id)
     link.textContent = link.title = section.textContent.trim()
     const anchor = document.createElement('a')
@@ -87,6 +88,7 @@
       }
       const label = String(Math.round(100 * ratio)).padStart(2, '0') + '%'
       if (label !== percent.textContent) percent.textContent = label
+      if (ratio === 1 && previous >= 0 && previous < 1) document.dispatchEvent(new Event('readcomplete'))
       previous = ratio
     }
     if (current !== active) {
@@ -143,6 +145,7 @@
     button.replaceChildren(label, done)
   }
   function copied(button, what) {
+    document.dispatchEvent(new Event('copysuccess'))
     clearTimeout(resets.get(button))
     button.classList.add('copied')
     status.textContent = what + '已复制'

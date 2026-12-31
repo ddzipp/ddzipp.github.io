@@ -1,27 +1,32 @@
 <dialog id="finder" aria-labelledby="finder-label">
   <div class="finder-bar">
-    <span id="finder-label">全站搜索</span>
-    <span aria-hidden="true">~/{{ site.handle }}/</span>
+    <pre aria-hidden="true"> ▟████▙
+█▌▪██▪▐█
+ ▀▘  ▝▀</pre>
+    <div><strong id="finder-label">{{ site.title | escape }}</strong> <span>Personal Terminal</span>
+      <div class="cwd">~{{ page.url | escape }}</div>
+    </div>
     <button type="button" aria-label="关闭全站搜索">×</button>
   </div>
   <div class="finder-entry">
-    <label for="find">~/ <span>&gt;</span></label>
-    <input type="search" id="find" aria-label="查找文章或页面" placeholder="查找文章、作者、主题或页面…" autocomplete="off" autocapitalize="none" spellcheck="false" role="combobox" aria-controls="hits" aria-expanded="true" aria-autocomplete="list" autofocus>
+    <label for="find">❯</label>
+    <input type="text" id="find" aria-label="搜索文章、页面或输入命令" placeholder="搜索文章或输入 / 查看命令" autocomplete="off" autocapitalize="none" spellcheck="false" role="combobox" aria-controls="hits" aria-expanded="true" aria-autocomplete="list">
+    <button type="button" class="commands" aria-label="查看命令">/ 命令</button>
   </div>
-  {% include filters.html pages=true %}
+  <pre class="console-output" role="status" hidden></pre>
   <div id="hits" role="listbox" aria-label="搜索结果"></div>
   <div class="finder-foot">
-    <span class="keys">↑↓ 选择　↵ 打开　Esc 关闭</span>
+    <span class="keys">↑↓ 选择 · Tab 补全 · ↵ 执行 · Esc 返回</span>
     <span id="hit-count" role="status"></span>
   </div>
 </dialog>
-<template id="finder-index">
+<template id="finder-index" data-github="https://github.com/{{ site.handle }}">
   {% for link in site.nav %}
   <a href="{{ link.href | relative_url }}" data-type="page" data-label="{{ link.label }}">{{ link.title }}</a>
   {% endfor %}
   <a href="{{ '/categories.html' | relative_url }}" data-type="page" data-label="TOPICS">主题</a>
   <a href="{{ '/tags.html' | relative_url }}" data-type="page" data-label="TAGS">标签</a>
   {% for post in site.posts %}
-  <a href="{{ post.url | relative_url }}" data-type="post" data-label="{{ post.topic | escape }}" data-author="{{ post.author | default: site.author | escape }}" data-hints="{{ post.subtitle | escape }} {{ post.tags | join: ' ' | escape }}" data-date="{% if post.draft %}草稿{% else %}{{ post.date | date: '%Y.%m' }}{% endif %}">{{ post.title | escape }}</a>
+  <a href="{{ post.url | relative_url }}" data-type="post" data-label="{{ post.topic | escape }}" data-author="{{ post.author | default: site.author | escape }}" data-summary="{{ post.subtitle | escape }}" data-tags="{{ post.tags | join: ' ' | escape }}" data-date="{% if post.draft %}草稿{% else %}{{ post.date | date: '%Y.%m' }}{% endif %}">{{ post.title | escape }}</a>
   {% endfor %}
 </template>

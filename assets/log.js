@@ -34,7 +34,7 @@ const siteUI = (() => {
     const paused = read('still') === 'yes'
     root.toggleAttribute('data-still', paused)
     if (motionSwitch) {
-      motionSwitch.hidden = reduce.matches || !document.querySelector('.sky,.patrol')
+      motionSwitch.hidden = reduce.matches
       motionSwitch.setAttribute('aria-pressed', paused)
       motionSwitch.textContent = paused ? '恢复动效' : '暂停动效'
     }
@@ -45,7 +45,6 @@ const siteUI = (() => {
     applyMotion()
   })
   reduce.addEventListener('change', applyMotion)
-  applyMotion()
 
   function updateScheme() {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
@@ -54,17 +53,35 @@ const siteUI = (() => {
     if (canvas) drawSky()
   }
   scheme.hidden = menu.hidden = false
-  scheme.addEventListener('click', () => {
-    root.dataset.theme = scheme.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark'
-    save('scheme', root.dataset.theme)
+  function setTheme(value, preview = false) {
+    if (value === 'system') delete root.dataset.theme
+    else root.dataset.theme = value
+    if (!preview) save('scheme', value)
     updateScheme()
+    document.dispatchEvent(new Event('schemechange'))
+  }
+  scheme.addEventListener('click', event => {
+    const toggle = () => setTheme(scheme.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark')
+    if (document.startViewTransition && !still()) pixelTheme(event, toggle)
+    else toggle()
   })
-  system.addEventListener('change', updateScheme)
+  system.addEventListener('change', () => {
+    if (!root.dataset.theme) setTheme('system',true)
+  })
+  function preferences() {
+    root.toggleAttribute('data-pet-off', read('pet') === 'off')
+    root.toggleAttribute('data-compact', read('compact') === 'on')
+    const font = read('font')
+    if (['16','17','18','19','20'].includes(font)) root.style.setProperty('--reader-size',font+'px')
+    applyMotion()
+  }
+  preferences()
   window.addEventListener('pageshow', () => {
     const theme = read('scheme')
-    if (theme) root.dataset.theme = theme
+    if (theme === 'system') delete root.dataset.theme
+    else if (theme) root.dataset.theme = theme
     updateScheme()
-    applyMotion()
+    preferences()
     cancelJump()
     feedback.classList.remove('shown')
   })
@@ -138,6 +155,7 @@ const siteUI = (() => {
     const key = e.key.toUpperCase()
     if (key === 'ESCAPE') {
       cancelJump()
+      if (root.classList.contains('zen')) { e.preventDefault(); setZen(false); return }
       if (menu.getAttribute('aria-expanded') === 'true') {
         showMenu(false)
         menu.focus()
@@ -148,12 +166,11 @@ const siteUI = (() => {
       return
     }
     if (e.repeat || e.shiftKey || e.target.closest('input,textarea,select,[contenteditable],[role=textbox]')) return
-    if (search && (key === 'S' || key === '/')) {
+    if (key === 'Z' && document.body.classList.contains('post')) {
+      setZen(!root.classList.contains('zen'))
+    } else if (search && key === 'S') {
       e.preventDefault()
       showSearch(true)
-    } else if (!search && key === '/') {
-      e.preventDefault()
-      document.querySelector('.open-finder').click()
     } else {
       const link = nav.find(a => a.getAttribute('aria-keyshortcuts') === key)
       if (link) { e.preventDefault(); navigate(link) }
@@ -195,12 +212,12 @@ const siteUI = (() => {
     new ResizeObserver(() => { if (group.clientWidth !== width) fit() }).observe(group)
     document.fonts?.ready.then(fit)
     fit()
-    function choose(button) {
+    function choose(button, restore = false) {
       for (const item of choices) item.setAttribute('aria-pressed', button === item)
-      if (pop.contains(button)) more.focus({preventScroll:true})
+      if (!restore && pop.contains(button)) more.focus({preventScroll:true})
       open(false)
       mark()
-      change(button.dataset.topic, button.hasAttribute('data-pages'))
+      change(button.dataset.topic, button.hasAttribute('data-pages'), restore)
     }
     group.addEventListener('click', e => {
       const button = e.target.closest('button')
@@ -217,7 +234,11 @@ const siteUI = (() => {
     })
     document.addEventListener('pointerdown', e => { if (!group.contains(e.target)) open(false) })
     group.addEventListener('focusout', e => { if (!group.contains(e.relatedTarget)) open(false) })
-    return {reset: () => choose(choices[0]), fit}
+    return {
+      reset: () => choose(choices[0]),
+      restore: topic => choose(choices.find(item => item.dataset.topic === topic) || choices[0], true),
+      fit
+    }
   }
   function tapRows(container, selector) {
     const clear = () => container.querySelector('.tapped')?.classList.remove('tapped')
@@ -230,40 +251,81 @@ const siteUI = (() => {
   }
 
   const catalog = document.querySelector('.catalog')
-  const terminal = document.querySelector('.terminal')
   const search = document.querySelector('.search')
   const searchbox = document.querySelector('#searchbox')
   const query = searchbox?.querySelector('input')
+
+  const normalize = value => value.normalize('NFKC').trim().toLowerCase()
+  const keywords = value => normalize(value).split(/\s+/).filter(Boolean)
+  const matches = (text, terms) => terms.every(term => text.includes(term))
+  function highlight(element, terms) {
+    const text = element.textContent
+    if (!terms.length) {
+      if (element.childElementCount) element.textContent = text
+      return
+    }
+    const pattern = terms.map(term => term.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('|')
+    const parts = text.split(new RegExp('(' + pattern + ')', 'giu'))
+    element.replaceChildren(...parts.map((part, i) => {
+      if (!(i % 2)) return part
+      const mark = document.createElement('mark')
+      mark.textContent = part
+      return mark
+    }))
+  }
 
   function setupList(container, selector) {
     const articles = [...container.querySelectorAll(selector)]
     const tabs = container.querySelector('.filters')
     const status = container.querySelector('[role=status]')
     const terms = articles.map(item =>
-      [item.dataset.topic, item.dataset.summary, item.querySelector('h2, .term-title').textContent].join(' ').toLowerCase()
+      normalize([item.querySelector('h2').textContent, item.dataset.topic,
+        item.dataset.author, item.querySelector('.summary')?.textContent || item.dataset.summary,
+        item.dataset.tags].join(' '))
     )
     let topic = ''
     let phrase = ''
-    function render() {
+    function render(animate = false) {
       let count = 0
+      const words = keywords(phrase)
       articles.forEach((item, index) => {
-        item.hidden = (!!topic && topic !== item.dataset.topic) || !terms[index].includes(phrase)
+        item.hidden = (!!topic && topic !== item.dataset.topic) || !matches(terms[index], words)
         if (!item.hidden) count++
-        if (catalog) item.classList.toggle('featured', !item.hidden && count === 1)
+        if (!catalog) return
+        item.classList.toggle('featured', !item.hidden && count === 1)
+        if (item.hidden) return
+        for (const el of item.querySelectorAll('h2, .summary, .category')) highlight(el, words)
+        if (animate && !still()) {
+          item.animate([{opacity:0, transform:'translateY(4px)'}, {opacity:1, transform:'none'}],
+            {duration:200, easing:'ease-out'})
+        }
       })
-      if (catalog) document.querySelector('#empty').hidden = count !== 0
-      const prefix = terminal && phrase ? '搜索「' + phrase + '」 · ' : ''
-      status.textContent = prefix + (count ? '共 ' + count + ' 篇文章' : '没有找到匹配的文章。')
+      if (catalog) {
+        document.querySelector('#empty').hidden = count !== 0
+        if (!count) document.dispatchEvent(new Event('nomatches'))
+        catalog.classList.toggle('searching', !!words.length)
+        const url = new URL(location.href)
+        for (const [key, value] of [['topic', topic], ['q', phrase]]) {
+          if (value) url.searchParams.set(key, value)
+          else url.searchParams.delete(key)
+        }
+        if (url.href !== location.href) history.replaceState(history.state, '', url)
+      }
+      status.textContent = count ? '共 ' + count + ' 篇文章' : '没有找到匹配的文章。'
     }
-    const topics = filters(tabs, next => {
+    const topics = filters(tabs, (next, pages, restore) => {
+      const changed = topic !== next
       topic = next
-      render()
+      render(changed && !restore)
     })
-    tapRows(container, selector)
     return {
       articles,
+      restore(value, topic) {
+        phrase = value.trim()
+        topics.restore(topic)
+      },
       filter(value) {
-        phrase = value.trim().toLowerCase()
+        phrase = value.trim()
         render()
       },
       clear() {
@@ -273,11 +335,14 @@ const siteUI = (() => {
     }
   }
 
-  function showSearch(open) {
-    if (open) showMenu(false)
+  function setSearchVisible(open) {
     searchbox.hidden = !open
     search.hidden = open
     search.setAttribute('aria-expanded', open)
+  }
+  function showSearch(open) {
+    if (open) showMenu(false)
+    setSearchVisible(open)
     if (open) query.focus()
     else {
       query.value = ''
@@ -292,63 +357,29 @@ const siteUI = (() => {
     search.addEventListener('click', () => showSearch(true))
     document.querySelector('.close-search').addEventListener('click', () => showSearch(false))
     query.addEventListener('input', () => list.filter(query.value))
-    window.addEventListener('pageshow', () => list.filter(searchbox.hidden ? '' : query.value))
+    const params = new URLSearchParams(location.search)
+    query.value = params.get('q') || ''
+    setSearchVisible(!!query.value)
+    list.restore(query.value, params.get('topic'))
+    catalog.addEventListener('keydown', e => {
+      if (searchbox.hidden || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const row = e.target.closest('.story')
+      if (!row && e.target !== query) return
+      const rows = list.articles.filter(item => !item.hidden)
+      if (e.key === 'Enter' && !row) {
+        e.preventDefault()
+        rows[0]?.click()
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const next = rows.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1)
+        const target = next < 0 ? query : rows[next]
+        target?.focus()
+      }
+    })
     document.querySelector('#empty button').addEventListener('click', () => {
       list.clear()
       showSearch(false)
     })
-  }
-
-  if (terminal) {
-    const list = setupList(terminal, '.term-post')
-    const input = terminal.querySelector('input')
-    const help = terminal.querySelector('#help')
-    const status = terminal.querySelector('[role=status]')
-    const history = []
-    let position = 0
-    terminal.querySelector('.hint').hidden = terminal.querySelector('form').hidden = false
-    function submit(value) {
-      const command = value.trim()
-      if (command) history.push(command)
-      position = history.length
-      input.value = ''
-      help.hidden = command !== '/help'
-      if (command === '/help') {
-        status.textContent = '输入 /open 和文章左侧的编号即可阅读。'
-      } else if (command === '/posts' || !command) {
-        list.clear()
-      } else if (command === '/home' || command === '/about') {
-        const key = command === '/home' ? 'H' : 'A'
-        nav.find(link => link.getAttribute('aria-keyshortcuts') === key).click()
-      } else if (/^\/open\s+\d+$/.test(command)) {
-        const index = Number(command.split(/\s+/)[1]) - 1
-        if (list.articles[index]) list.articles[index].click()
-        else status.textContent = '没有这个编号。输入 /posts 查看全部文章。'
-      } else if (command.startsWith('/')) {
-        status.textContent = '未知命令。输入 /help 查看可用命令。'
-      } else {
-        list.filter(command)
-      }
-    }
-    terminal.querySelector('form').addEventListener('submit', event => {
-      event.preventDefault()
-      submit(input.value)
-    })
-    terminal.querySelectorAll('[data-command]').forEach(button => {
-      button.addEventListener('click', () => submit(button.dataset.command))
-    })
-    input.addEventListener('keydown', event => {
-      if (event.isComposing) return
-      if (event.key === 'Escape') {
-        input.value = ''
-        input.blur()
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-        event.preventDefault()
-        position = Math.min(history.length, Math.max(0, position + (event.key === 'ArrowUp' ? -1 : 1)))
-        input.value = history[position] || ''
-      }
-    })
-    if (innerWidth > 900 && input.getBoundingClientRect().top < innerHeight) input.focus({preventScroll:true})
   }
 
 
@@ -391,5 +422,14 @@ const siteUI = (() => {
     ctx.fill()
   }
   if (canvas) new ResizeObserver(drawSky).observe(canvas)
-  return { read, save, still, notice, filters, tapRows, showMenu }
+  document.querySelector('.leave-zen')?.addEventListener('click', () => setZen(false))
+  function setZen(enabled) {
+    const anchor = document.elementFromPoint(innerWidth / 2, innerHeight * .4)?.closest('.prose > *')
+    const y = anchor?.getBoundingClientRect().top
+    root.classList.toggle('zen', enabled)
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - y)
+    document.dispatchEvent(new Event('motionchange'))
+    notice(enabled ? '专注阅读 · Esc 退出' : '已退出专注阅读')
+  }
+  return { setZen, setTheme, preferences, read, save, still, notice, filters, tapRows, showMenu, normalize, keywords, matches, highlight }
 })()
