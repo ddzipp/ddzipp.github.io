@@ -28,8 +28,9 @@
   }
   function select(i) {
     const rows = list.children
+    rows[selected]?.setAttribute('aria-selected', false)
     selected = Math.max(0,Math.min(rows.length-1,i))
-    for (const row of rows) row.setAttribute('aria-selected',row===rows[selected])
+    rows[selected]?.setAttribute('aria-selected',true)
     if (!rows[selected]) { input.removeAttribute('aria-activedescendant'); return }
     input.setAttribute('aria-activedescendant',rows[selected].id)
     rows[selected].scrollIntoView({block:'nearest'})
@@ -40,6 +41,7 @@
     item.id = 'hit-'+list.children.length
     item.tabIndex = -1
     item.setAttribute('role','option')
+    item.setAttribute('aria-selected',false)
     if (href) item.href = href
     if (action) item.addEventListener('click',action)
     for (const text of parts) {
@@ -94,8 +96,8 @@
     print(text) { reset(); render(); show(text) },
     help() { reset('/'); render(); show(helpText) },
     clear() { reset(); render() },
-    close() { closePanel() },
-    dismiss() { closePanel() },
+    close:closePanel,
+    dismiss:closePanel,
     menu:menuView,
     results(q,only) { reset(q); postsOnly=only; render() }
   }
@@ -105,26 +107,25 @@
     dialog.classList.toggle('command-mode',commands)
     list.replaceChildren()
     if (commands) {
-      const {key,arg} = cli.parse(value)
-      for (const name of cli.options(value)) {
-        const command = value[0]+name+(name===key && arg ? ' '+arg : '')
+      for (const {name,command} of cli.options(value)) {
         const item = row(['❯','/'+name,cli.descriptions[name]],()=>cli.execute(command,ui))
         item.dataset.command = name
       }
     } else {
       const terms = siteUI.keywords(value)
-      const results = postsOnly ? cli.posts : cli.search(value)
+      const highlight = siteUI.highlighter(terms)
+      const results = postsOnly ? cli.posts : cli.search(terms)
       for (const entry of results) {
         const number = postsOnly ? String(list.children.length+1).padStart(2,'0') : '❯'
         const item = row([number,entry.title,entry.date,entry.label],null,entry.href)
         if (postsOnly) item.className = 'numbered'
         const title = item.children[1]
-        siteUI.highlight(title,terms)
-        siteUI.highlight(item.lastElementChild,terms)
+        highlight(title)
+        highlight(item.lastElementChild)
         if (terms.length && entry.summary) {
           const summary = document.createElement('small')
           summary.textContent = entry.summary
-          siteUI.highlight(summary,terms)
+          highlight(summary)
           title.append(summary)
         }
       }
@@ -227,6 +228,7 @@
   viewport?.addEventListener('scroll', reposition)
   new ResizeObserver(reposition).observe(dialog)
 
+  dialog.addEventListener('settings', e => { open(); menuView(e.detail) })
   function open(value='') {
     lastFocus = document.activeElement
     siteUI.showMenu(false)
@@ -257,136 +259,11 @@
       else if (menu || postsOnly || !output.hidden) { reset('/'); render() }
       else if (/^[/>].+/.test(input.value)) { reset('/'); render() }
       else closePanel()
-    } else if (!dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey && ['/', '?'].includes(e.key)
+    } else if (!dialog.open && !document.body.classList.contains('command-view') && !e.metaKey && !e.ctrlKey && !e.altKey && ['/', '?'].includes(e.key)
       && !e.target.closest('input,textarea,select,[contenteditable]')) {
       e.preventDefault()
-      if (terminal) { promptLine(e.key); return }
       open('/')
       if (e.key==='?') ui.help()
     }
   })
-
-  const terminal = document.querySelector('.terminal')
-  if (!terminal) return
-  const form = terminal.querySelector('form')
-  const field = form.querySelector('input')
-  const suggestions = terminal.querySelector('#suggestions')
-  const status = terminal.querySelector('[role=status]')
-  const posts = terminal.querySelector('.term-posts')
-  const links = [...posts.children]
-  let active = -1
-  let historyCursor = cli.logs.length
-  let results = links
-
-  function choose(index) {
-    active = Math.max(0, Math.min(index, results.length-1))
-    for (const item of results) {
-      if (item.dataset.command) item.setAttribute('aria-selected', item===results[active])
-      else item.classList.toggle('chosen', item===results[active])
-    }
-    const option = results[active]
-    if (option?.dataset.command) field.setAttribute('aria-activedescendant', option.id)
-    else field.removeAttribute('aria-activedescendant')
-  }
-  function update() {
-    const value = field.value.trimStart()
-    const commands = /^[/>]/.test(value)
-    suggestions.hidden = !commands
-    posts.hidden = commands
-    field.setAttribute('aria-expanded', commands)
-    suggestions.replaceChildren()
-    if (commands) {
-      const {key,arg} = cli.parse(value)
-      for (const name of cli.options(value)) {
-        const item = document.createElement('button')
-        item.type = 'button'
-        item.tabIndex = -1
-        item.id = 'suggest-'+name
-        item.setAttribute('role','option')
-        item.dataset.command = value[0]+name+(name===key && arg ? ' '+arg : '')
-        const label = document.createElement('span')
-        label.textContent = '/'+name
-        item.append(label,cli.descriptions[name])
-        suggestions.append(item)
-      }
-      results = [...suggestions.children]
-    } else {
-      const terms = siteUI.keywords(value)
-      results = links.filter((link,i)=>{
-        link.hidden = !siteUI.matches(cli.posts[i].haystack,terms)
-        return !link.hidden
-      })
-    }
-    if (value.trim()) choose(0)
-    else {
-      active = -1
-      field.removeAttribute('aria-activedescendant')
-      for (const link of links) link.classList.remove('chosen')
-    }
-    status.textContent = results.length ? '' : commands ? '没有匹配的命令，输入 / 查看列表。' : '没有匹配的文章。'
-  }
-  function promptLine(value='') {
-    historyCursor = cli.logs.length
-    field.value = value==='?' ? '/' : value
-    update()
-    if (value==='?') status.textContent = '↑↓ 选择 · Tab 补全 · Enter 执行 · Esc 返回'
-    field.focus({preventScroll:true})
-  }
-  const termUI = {
-    print(text) { status.textContent = text },
-    clear() { promptLine() },
-    close() { document.querySelector('.brand').click() },
-    dismiss() {},
-    menu(name) { open(); menuView(name) },
-    help() { promptLine('?') },
-    results(q) { promptLine(q); choose(0) }
-  }
-  function submit() {
-    const item = results[active]
-    if (!item) return
-    if (!item.dataset.command) return item.click()
-    const line = item.dataset.command
-    promptLine()
-    cli.execute(line,termUI)
-    historyCursor = cli.logs.length
-  }
-  form.hidden = false
-  form.addEventListener('submit',e=>{ e.preventDefault(); submit() })
-  form.querySelector('.slash').addEventListener('click',()=>promptLine(suggestions.hidden ? '/' : ''))
-  suggestions.addEventListener('click',e=>{
-    const item=e.target.closest('button')
-    if (item) { choose(results.indexOf(item)); submit() }
-  })
-  field.addEventListener('input',()=>{
-    historyCursor = cli.logs.length
-    if (field.value==='?') promptLine('?')
-    else update()
-  })
-  field.addEventListener('keydown',e=>{
-    if (e.isComposing || e.altKey || e.metaKey || e.shiftKey) return
-    if (e.ctrlKey) {
-      if (e.key.toLowerCase()==='l') { e.preventDefault(); cli.execute('/clear',termUI) }
-      return
-    }
-    if (e.key==='Escape') {
-      e.preventDefault()
-      if (field.value || status.textContent) promptLine()
-      else field.blur()
-    } else if (e.key==='Tab' && results[active]?.dataset.command) {
-      const completion = results[active].dataset.command+' '
-      if (field.value!==completion) { e.preventDefault(); promptLine(completion) }
-    } else if (e.key==='ArrowUp' || e.key==='ArrowDown') {
-      e.preventDefault()
-      const direction = e.key==='ArrowUp' ? -1 : 1
-      if (historyCursor<cli.logs.length || (!field.value && direction<0 && active<0 && cli.logs.length)) {
-        historyCursor=Math.max(0,Math.min(cli.logs.length,historyCursor+direction))
-        field.value=cli.logs[historyCursor] || ''
-        update()
-      } else {
-        choose(active+direction)
-        results[active]?.scrollIntoView({block:'nearest'})
-      }
-    }
-  })
-  if (innerWidth>900) field.focus({preventScroll:true})
 })()

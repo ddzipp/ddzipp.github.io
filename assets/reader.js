@@ -77,8 +77,15 @@
     const end = prose.getBoundingClientRect().bottom + scrollY - innerHeight
     const ratio = end <= 0 ? 1 : Math.max(0, Math.min(1, scrollY / end))
     const count = Math.round(28 * ratio)
-    const current = sections.reduce((last, section, i) =>
-      section.getBoundingClientRect().top < .4 * innerHeight ? i : last, sections.length ? 0 : -1)
+    // Headings follow document order. Read only the positions needed for this frame.
+    let lo = 0, hi = sections.length
+    const threshold = .4 * innerHeight
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if (sections[mid].getBoundingClientRect().top < threshold) lo = mid + 1
+      else hi = mid
+    }
+    const current = sections.length ? Math.max(0,lo-1) : -1
     rail.classList.toggle('shown', heading.getBoundingClientRect().bottom < 0)
     if (ratio !== previous) {
       line.style.transform = 'scaleX(' + ratio + ')'

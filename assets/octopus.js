@@ -48,7 +48,7 @@
   }
 
   let idle, reaction, temporary, drag, walk, fall
-  const enabled = () => siteUI.read('pet') !== 'off'
+  const enabled = () => !document.documentElement.hasAttribute('data-pet-off')
   brand.draggable = false
   brand.title = '点击回首页 · 拖出小章鱼 · 触屏长按拖动'
   function mood(state, note = '', duration = 1500) {
@@ -285,9 +285,10 @@
     if (!temporary) roam()
   })
 
+  const finder = document.querySelector('#finder')
   let frame
   document.addEventListener('pointermove', e => {
-    if (!enabled() || frame || siteUI.still() || e.pointerType !== 'mouse' || document.querySelector('dialog[open]')) return
+    if (!enabled() || frame || siteUI.still() || e.pointerType !== 'mouse' || finder.open) return
     frame = requestAnimationFrame(() => {
       frame = null
       for (const target of visible) {
@@ -301,7 +302,9 @@
           const distance = Math.max(70, Math.hypot(dx, dy))
           const x = Math.round(1.4 * dx / distance)
           const y = Math.round(dy / distance)
-          character.querySelector('.face').setAttribute('transform', 'translate(' + x + ' ' + y + ')')
+          const face = character.querySelector('.face')
+          const gaze = 'translate(' + x + ' ' + y + ')'
+          if (face.getAttribute('transform') !== gaze) face.setAttribute('transform',gaze)
         }
       }
     })

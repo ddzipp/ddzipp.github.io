@@ -10,6 +10,7 @@ const siteUI = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const motionSwitch = document.querySelector('.motion-switch')
   const canvas = document.querySelector('.sky canvas')
+  let skyVisible = false
   const feedback = document.querySelector('#notice')
   const dialog = document.querySelector('#finder')
   const temporary = new Map()
@@ -50,7 +51,7 @@ const siteUI = (() => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
     scheme.setAttribute('aria-pressed', dark)
     scheme.title = dark ? '切换到浅色' : '切换到深色'
-    if (canvas) drawSky()
+    if (skyVisible) drawSky()
   }
   scheme.hidden = menu.hidden = false
   function setTheme(value, preview = false) {
@@ -76,7 +77,8 @@ const siteUI = (() => {
     applyMotion()
   }
   preferences()
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
     const theme = read('scheme')
     if (theme === 'system') delete root.dataset.theme
     else if (theme) root.dataset.theme = theme
@@ -159,18 +161,12 @@ const siteUI = (() => {
       if (menu.getAttribute('aria-expanded') === 'true') {
         showMenu(false)
         menu.focus()
-      } else if (searchbox && !searchbox.hidden) {
-        e.preventDefault()
-        showSearch(false)
       }
       return
     }
     if (e.repeat || e.shiftKey || e.target.closest('input,textarea,select,[contenteditable],[role=textbox]')) return
     if (key === 'Z' && document.body.classList.contains('post')) {
       setZen(!root.classList.contains('zen'))
-    } else if (search && key === 'S') {
-      e.preventDefault()
-      showSearch(true)
     } else {
       const link = nav.find(a => a.getAttribute('aria-keyshortcuts') === key)
       if (link) { e.preventDefault(); navigate(link) }
@@ -217,7 +213,7 @@ const siteUI = (() => {
       if (!restore && pop.contains(button)) more.focus({preventScroll:true})
       open(false)
       mark()
-      change(button.dataset.topic, button.hasAttribute('data-pages'), restore)
+      change(button.dataset.topic, restore)
     }
     group.addEventListener('click', e => {
       const button = e.target.closest('button')
@@ -250,22 +246,22 @@ const siteUI = (() => {
     window.addEventListener('pageshow', clear)
   }
 
-  const catalog = document.querySelector('.catalog')
-  const search = document.querySelector('.search')
-  const searchbox = document.querySelector('#searchbox')
-  const query = searchbox?.querySelector('input')
-
   const normalize = value => value.normalize('NFKC').trim().toLowerCase()
   const keywords = value => normalize(value).split(/\s+/).filter(Boolean)
   const matches = (text, terms) => terms.every(term => text.includes(term))
-  function highlight(element, terms) {
+  function highlighter(terms) {
+    const pattern = terms.map(term => term.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('|')
+    const regex = pattern && new RegExp('(' + pattern + ')', 'giu')
+    return element => highlight(element, regex)
+  }
+  function highlight(element, regex) {
     const text = element.textContent
-    if (!terms.length) {
+    if (!regex) {
       if (element.childElementCount) element.textContent = text
       return
     }
-    const pattern = terms.map(term => term.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('|')
-    const parts = text.split(new RegExp('(' + pattern + ')', 'giu'))
+    const parts = text.split(regex)
+    if (parts.length === 1 && !element.childElementCount) return
     element.replaceChildren(...parts.map((part, i) => {
       if (!(i % 2)) return part
       const mark = document.createElement('mark')
@@ -273,115 +269,6 @@ const siteUI = (() => {
       return mark
     }))
   }
-
-  function setupList(container, selector) {
-    const articles = [...container.querySelectorAll(selector)]
-    const tabs = container.querySelector('.filters')
-    const status = container.querySelector('[role=status]')
-    const terms = articles.map(item =>
-      normalize([item.querySelector('h2').textContent, item.dataset.topic,
-        item.dataset.author, item.querySelector('.summary')?.textContent || item.dataset.summary,
-        item.dataset.tags].join(' '))
-    )
-    let topic = ''
-    let phrase = ''
-    function render(animate = false) {
-      let count = 0
-      const words = keywords(phrase)
-      articles.forEach((item, index) => {
-        item.hidden = (!!topic && topic !== item.dataset.topic) || !matches(terms[index], words)
-        if (!item.hidden) count++
-        if (!catalog) return
-        item.classList.toggle('featured', !item.hidden && count === 1)
-        if (item.hidden) return
-        for (const el of item.querySelectorAll('h2, .summary, .category')) highlight(el, words)
-        if (animate && !still()) {
-          item.animate([{opacity:0, transform:'translateY(4px)'}, {opacity:1, transform:'none'}],
-            {duration:200, easing:'ease-out'})
-        }
-      })
-      if (catalog) {
-        document.querySelector('#empty').hidden = count !== 0
-        if (!count) document.dispatchEvent(new Event('nomatches'))
-        catalog.classList.toggle('searching', !!words.length)
-        const url = new URL(location.href)
-        for (const [key, value] of [['topic', topic], ['q', phrase]]) {
-          if (value) url.searchParams.set(key, value)
-          else url.searchParams.delete(key)
-        }
-        if (url.href !== location.href) history.replaceState(history.state, '', url)
-      }
-      status.textContent = count ? '共 ' + count + ' 篇文章' : '没有找到匹配的文章。'
-    }
-    const topics = filters(tabs, (next, pages, restore) => {
-      const changed = topic !== next
-      topic = next
-      render(changed && !restore)
-    })
-    return {
-      articles,
-      restore(value, topic) {
-        phrase = value.trim()
-        topics.restore(topic)
-      },
-      filter(value) {
-        phrase = value.trim()
-        render()
-      },
-      clear() {
-        phrase = ''
-        topics.reset()
-      }
-    }
-  }
-
-  function setSearchVisible(open) {
-    searchbox.hidden = !open
-    search.hidden = open
-    search.setAttribute('aria-expanded', open)
-  }
-  function showSearch(open) {
-    if (open) showMenu(false)
-    setSearchVisible(open)
-    if (open) query.focus()
-    else {
-      query.value = ''
-      query.dispatchEvent(new Event('input'))
-      search.focus()
-    }
-  }
-
-  if (catalog) {
-    const list = setupList(catalog, '.story')
-    search.hidden = false
-    search.addEventListener('click', () => showSearch(true))
-    document.querySelector('.close-search').addEventListener('click', () => showSearch(false))
-    query.addEventListener('input', () => list.filter(query.value))
-    const params = new URLSearchParams(location.search)
-    query.value = params.get('q') || ''
-    setSearchVisible(!!query.value)
-    list.restore(query.value, params.get('topic'))
-    catalog.addEventListener('keydown', e => {
-      if (searchbox.hidden || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-      const row = e.target.closest('.story')
-      if (!row && e.target !== query) return
-      const rows = list.articles.filter(item => !item.hidden)
-      if (e.key === 'Enter' && !row) {
-        e.preventDefault()
-        rows[0]?.click()
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault()
-        const next = rows.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1)
-        const target = next < 0 ? query : rows[next]
-        target?.focus()
-      }
-    })
-    document.querySelector('#empty button').addEventListener('click', () => {
-      list.clear()
-      showSearch(false)
-    })
-  }
-
 
   // A seeded field of stars and two halftone horizons, redrawn only on resize or theme change.
   function drawSky() {
@@ -421,7 +308,14 @@ const siteUI = (() => {
     }
     ctx.fill()
   }
-  if (canvas) new ResizeObserver(drawSky).observe(canvas)
+  if (canvas) {
+    const resize = new ResizeObserver(drawSky)
+    new IntersectionObserver(([entry]) => {
+      skyVisible = entry.isIntersecting
+      if (skyVisible) resize.observe(canvas)
+      else resize.disconnect()
+    }, {rootMargin:'200px'}).observe(canvas)
+  }
   document.querySelector('.leave-zen')?.addEventListener('click', () => setZen(false))
   function setZen(enabled) {
     const anchor = document.elementFromPoint(innerWidth / 2, innerHeight * .4)?.closest('.prose > *')
@@ -431,5 +325,5 @@ const siteUI = (() => {
     document.dispatchEvent(new Event('motionchange'))
     notice(enabled ? '专注阅读 · Esc 退出' : '已退出专注阅读')
   }
-  return { setZen, setTheme, preferences, read, save, still, notice, filters, tapRows, showMenu, normalize, keywords, matches, highlight }
+  return { setZen, setTheme, preferences, read, save, still, notice, filters, tapRows, showMenu, normalize, keywords, matches, highlighter }
 })()

@@ -464,32 +464,48 @@ body:has(#finder[open]) { overflow: hidden }
   gap: 12px;
   padding: 10px 18px;
   color: var(--muted);
-  background: var(--surface);
 }
-.finder-bar { cursor: grab; user-select: none; touch-action: none; padding-block: 4px; border-bottom: 1px solid var(--line) }
-.finder-bar:active { cursor: grabbing }
-#finder-label { color: var(--ink); font-weight: 500 }
-.finder-bar button { color: var(--ink); font-size: 22px; margin-right: -8px; padding: 0 8px }
-.finder-entry { display: flex; align-items: center; font-size: 16px; gap: 14px; padding: 17px 18px }
-.finder-entry label { color: var(--muted); flex: none }
-.finder-entry label span { color: var(--accent) }
-.finder-entry input { min-width: 0; flex: 1; outline: 0; caret-color: var(--accent) }
-.finder-entry input::placeholder { color: var(--muted); opacity: 1 }
-.finder-entry:focus-within label { color: var(--accent) }
-#hits { overflow-y: auto; overscroll-behavior: contain; padding: 8px; scrollbar-width: thin }
-#hits a {
-  padding: 10px;
-  display: grid;
-  align-items: baseline;
-  grid-template-columns: 24px minmax(0, 1fr) auto 9ch;
-  gap: 14px;
-  color: var(--muted);
-  text-align: left;
+.finder-bar { cursor:grab; user-select:none; touch-action:none; justify-content:start; padding:16px 20px; gap:16px }
+.finder-bar:active { cursor:grabbing }
+#finder-label { color:var(--ink); font-weight:700; font-size:15px; margin-right:6px }
+.finder-bar button { color:var(--ink); font-size:22px; margin-left:auto; margin-right:-8px; padding:0 8px }
+.finder-bar pre { margin:0; color:var(--tile); font: 14px/.94 var(--mono); letter-spacing:-1px }
+.finder-bar div { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.cwd { font-size:12px; margin-top:3px }
+.finder-entry { display:flex; align-items:center; font-size:16px; border-block: 1px solid var(--line); margin: 0 16px; padding: 12px 4px; gap:12px }
+.finder-entry label { flex:none; color:var(--accent); font-size:20px; font-weight:700; line-height:1.2 }
+.finder-entry input { min-width:0; flex:1; outline:0; caret-color:var(--accent); caret-shape:block }
+.finder-entry input::placeholder { color:var(--muted); opacity:1 }
+.commands { font: 13px var(--mono); color: var(--muted); white-space: nowrap }
+.commands:hover, .command-mode .commands { color:var(--accent) }
+#finder .console-output { padding:8px 18px; margin:0; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere }
+#hits { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:8px 10px }
+#hits span:last-child { text-align:right; font-size:12px; overflow-wrap:anywhere }
+#hits a { display:grid; align-items:baseline; color:var(--muted); cursor:pointer; padding: 7px 10px; gap:10px; grid-template-columns:18px minmax(0,1fr) auto auto }
+#hits a span:first-child { color:transparent }
+#hits a span:nth-child(2) { color:var(--ink); overflow-wrap:anywhere; font:14px/1.5 var(--mono),var(--sans) }
+#finder.command-mode #hits a { grid-template-columns:18px 12ch minmax(0,1fr) }
+#finder.command-mode #hits span:last-child { display:block; font:13px/1.5 var(--mono),var(--sans); text-align:left }
+#hits a[aria-selected=true] { background:color-mix(in srgb,var(--tile) 11%,transparent) }
+#hits a[aria-selected=true] span { background:transparent; color:var(--accent) }
+#hits a[aria-selected=true] span:first-child { color:var(--accent) }
+#hits a.numbered span:first-child { color:inherit }
+.finder-foot { font-size:12px; padding-block: 8px 14px }
+@media(max-width:540px) {
+  .finder-bar { padding:14px; gap:10px }
+  .finder-bar pre { font-size:12px }
+  .finder-bar div span { display:none }
+  #hits a { padding:9px 4px; gap:5px }
+  #finder.command-mode #hits a { grid-template-columns:12px 10ch minmax(0,1fr) }
+  #finder.command-mode #hits span:last-child { font-size:12px }
+  .finder-entry { margin:0 10px; gap:6px }
+  .finder-entry input::placeholder { font-size:13px }
 }
-#hits span:nth-child(2) { font: 15px/1.55 var(--sans); color: var(--ink); overflow-wrap: anywhere }
-#hits span:last-child { text-align: right; font-size: 12px; overflow-wrap: anywhere }
-#hits a[aria-selected=true], #hits a[aria-selected=true] span { color: var(--paper); background: var(--ink) }
-.finder-foot { border-top: 1px solid var(--line); font-size: 12px }
+#finder.keyboard .finder-bar pre, #finder.keyboard .cwd { display:none }
+#finder.keyboard .finder-bar { padding-block:2px }
+#finder.keyboard .finder-entry { padding-block:6px }
+#finder.keyboard .console-output { max-height:60px; overflow:auto }
+#finder.keyboard .finder-foot { padding-block:3px }
 #notice {
   position: fixed;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -510,8 +526,6 @@ body:has(#finder[open]) { overflow: hidden }
 @media (max-width:700px), (max-height:520px) {
   #finder { top: max(12px, env(safe-area-inset-top)); max-height: calc(100dvh - 30px) }
   .finder-bar { cursor: default }
-  .finder-entry { padding: 12px 14px; gap: 8px }
-  #hits a { grid-template-columns: 18px minmax(0, 1fr) 8ch; padding: 10px 6px; gap: 9px }
   #hits span:nth-child(3), .finder-foot .keys { display: none }
   #hits span:last-child { font-size: 11px }
   .finder-foot { padding: 8px 14px }

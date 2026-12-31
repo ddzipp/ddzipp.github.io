@@ -69,7 +69,7 @@ print("Hello")
 
 ## 维护和检查
 
-- `_layouts/` 定义页面骨架，`assets/log.css` 和 `assets/log.js` 负责共用布局、导航、首页和终端。`assets/finder.js` 读取 `_includes/finder.html` 生成的本地索引。
+- `_layouts/` 定义页面骨架，`assets/log.css` 和 `assets/log.js` 负责共用布局和导航。`assets/commands.js` 读取 `_includes/finder.html` 生成的本地索引，供首页、命令面板和终端共用。首页和终端分别加载 `assets/home.js` 和 `assets/terminal.js`。
 - `assets/reader.css` 和 `assets/reader.js` 仅在文章页加载。阅读时间按每分钟约 380 个字符估算，阅读进度从页面顶部到正文结束，推荐区不计入进度。文末从最近的其他文章中选取至多 30 篇，每次展示 5 篇。
 - `_plugins/markdown_exports.rb` 在普通构建时输出与文章同路径的 `.md`，内容为标题和 Markdown 正文，省略 YAML 头。禁用插件的构建通过 `_includes/article-share.html` 提供页内副本。发布前可用 `bundle exec jekyll build --safe` 检查该模式。
 - 导航、Terminal、星空和文章末尾共用 `_includes/octopus.html`。眼神跟随、挥手和行走由 `assets/octopus.js` 控制，替换图形时保留 `.face`、`.tentacle.right` 和 `.step` 分组。

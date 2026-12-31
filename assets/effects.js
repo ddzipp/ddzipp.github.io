@@ -1,19 +1,17 @@
 'use strict'
 
-// Pack 36 binary masks into a bounded atlas. Each cell switches exactly once.
-function pixelTheme(event, toggle) {
-  const root = document.documentElement
-  if (root.classList.contains('wiping')) return
-  const box = event.currentTarget.getBoundingClientRect()
-  const x = event.detail ? event.clientX : box.left + box.width / 2
-  const y = event.detail ? event.clientY : box.top + box.height / 2
+// Keep only the last mask. Repeated clicks on the same button reuse it.
+let lastMask
+function themeMask(x,y) {
   const cell = Math.max(devicePixelRatio > 1 ? 3 : 4, innerWidth/600, innerHeight/600)
   const w = Math.ceil(innerWidth/cell), h = Math.ceil(innerHeight/cell)
+  const key = [innerWidth,innerHeight,cell,x,y].join(',')
+  if (lastMask?.key === key) return lastMask.url
   const canvas = document.createElement('canvas')
   canvas.width = w*6
   canvas.height = h*6
   const ctx = canvas.getContext('2d')
-  if (!ctx || !CSS.supports('mask-image','linear-gradient(black,black)')) return toggle()
+  if (!ctx) return null
   const map = ctx.createImageData(w,h)
   const radius = Math.hypot(Math.max(x,innerWidth-x), Math.max(y,innerHeight-y))
   const bayer = [0,2,3,1]
@@ -33,11 +31,31 @@ function pixelTheme(event, toggle) {
     }
     ctx.putImageData(map,k%6*w,Math.floor(k/6)*h)
   }
-  root.style.setProperty('--wipe','url('+canvas.toDataURL()+')')
+  lastMask = {key, url:'url('+canvas.toDataURL()+')'}
+  return lastMask.url
+}
+
+function pixelTheme(event, toggle) {
+  const root = document.documentElement
+  if (root.classList.contains('wiping')) return
+  if (!CSS.supports('mask-image','linear-gradient(black,black)')) return toggle()
+  const box = event.currentTarget.getBoundingClientRect()
+  const mask = themeMask(Math.round(box.left+box.width/2), Math.round(box.top+box.height/2))
+  if (!mask) return toggle()
+  root.style.setProperty('--wipe',mask)
   root.classList.add('wiping')
-  document.startViewTransition(toggle).finished.finally(() => {
+  const transition = document.startViewTransition(toggle)
+  handleSkip(transition)
+  transition.finished.finally(() => {
     root.classList.remove('wiping')
     root.style.removeProperty('--wipe')
+  })
+}
+
+// Skipping a transition rejects ready even when navigation succeeds.
+function handleSkip(transition) {
+  transition.ready.catch(error => {
+    if (error.name !== 'AbortError') console.warn(error)
   })
 }
 
@@ -46,6 +64,7 @@ function pixelTheme(event, toggle) {
   const root = document.documentElement
   function pair(transition, other, entering) {
     if (!transition) return
+    handleSkip(transition)
     if (!other || root.hasAttribute('data-still') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       transition.skipTransition()
       return
@@ -74,23 +93,42 @@ document.addEventListener('DOMContentLoaded', () => {
   const ctx = dust.getContext('2d')
   if (!ctx) return
   const stars = []
-  let frame, last, ink
+  const finder = document.querySelector('#finder')
+  let frame, last, ink, pointer, moving
   function paint(now) {
     frame = 0
     const dt = Math.min(2,(now-last)/16 || 1)
     last = now
+    if (pointer) {
+      for (const s of stars) {
+        const dx = s.x-pointer.x, dy = s.y-pointer.y
+        const squared = dx*dx + dy*dy
+        if (squared >= 65*65) continue
+        const r = Math.sqrt(squared)
+        const force = 3.5*(1-r/65)**2 / Math.max(1,r)
+        s.vx = dx*force
+        s.vy = dy*force
+        moving = true
+      }
+      pointer = null
+      if (!moving) return
+    }
     ctx.clearRect(0,0,dust.width,dust.height)
-    let moving = false
+    moving = false
+    const damping = Math.pow(.72,dt)
     ctx.fillStyle = ink
     for (const s of stars) {
-      s.vx = (s.vx-s.dx*.045*dt)*Math.pow(.72,dt)
-      s.vy = (s.vy-s.dy*.045*dt)*Math.pow(.72,dt)
-      s.dx += s.vx*dt
-      s.dy += s.vy*dt
-      const scale = Math.max(1,Math.hypot(s.dx,s.dy)/10)
-      s.dx /= scale
-      s.dy /= scale
-      moving ||= Math.abs(s.dx)+Math.abs(s.dy)+Math.abs(s.vx)+Math.abs(s.vy) > .08
+      if (s.vx || s.vy || s.dx || s.dy) {
+        s.vx = (s.vx-s.dx*.045*dt)*damping
+        s.vy = (s.vy-s.dy*.045*dt)*damping
+        s.dx += s.vx*dt
+        s.dy += s.vy*dt
+        const scale = Math.max(1,Math.hypot(s.dx,s.dy)/10)
+        s.dx /= scale
+        s.dy /= scale
+        if (Math.abs(s.dx)+Math.abs(s.dy)+Math.abs(s.vx)+Math.abs(s.vy) > .08) moving = true
+        else s.dx = s.dy = s.vx = s.vy = 0
+      }
       ctx.globalAlpha = s.alpha
       ctx.fillRect(Math.round(s.x+s.dx),Math.round(s.y+s.dy),s.size,s.size)
     }
@@ -98,6 +136,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function reset() {
     cancelAnimationFrame(frame)
+    moving = false
+    pointer = null
     frame = 0
     dust.hidden = siteUI.still() || siteUI.read('dust') === 'off' || document.hidden || document.documentElement.classList.contains('zen')
     if (dust.hidden) return
@@ -117,16 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
     paint(performance.now())
   }
   document.addEventListener('pointermove', e => {
-    if (dust.hidden || e.pointerType !== 'mouse' || document.querySelector('dialog[open]')) return
-    for (const s of stars) {
-      const dx = s.x-e.clientX, dy = s.y-e.clientY
-      const r = Math.hypot(dx,dy)
-      if (r >= 65) continue
-      const force = 3.5*(1-r/65)**2 / Math.max(1,r)
-      s.vx = dx*force
-      s.vy = dy*force
-      if (!frame) { last = performance.now(); frame = requestAnimationFrame(paint) }
-    }
+    if (dust.hidden || e.pointerType !== 'mouse' || finder.open) return
+    pointer = e
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(paint) }
   }, {passive:true})
   for (const name of ['motionchange','schemechange','visibilitychange']) document.addEventListener(name, reset)
   addEventListener('resize', reset)

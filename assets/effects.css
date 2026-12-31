@@ -46,45 +46,6 @@
 body { isolation: isolate }
 #dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; width: 100%; height: 100% }
 
-.finder-bar, .finder-foot { background: transparent }
-.finder-bar { justify-content: start; padding: 16px 20px; border: none; gap: 16px }
-.finder-bar pre { margin:0; color:var(--tile); font: 14px/.94 var(--mono); letter-spacing:-1px }
-.finder-bar div { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.finder-bar button { margin-left:auto }
-#finder-label { font-weight: 700; font-size:15px; margin-right:6px }
-.cwd { font-size:12px; margin-top:3px }
-.finder-entry { border-block: 1px solid var(--line); margin: 0 16px; padding: 12px 4px; gap:12px }
-.finder-entry label { color:var(--accent); font-size:20px; font-weight:700; line-height:1.2 }
-.finder-entry input { caret-shape:block }
-.commands { font: 13px var(--mono); color: var(--muted); white-space: nowrap }
-.commands:hover, .command-mode .commands { color:var(--accent) }
-#finder .console-output, #finder #hits { padding: 8px 10px; mask-image:linear-gradient(black 98%,transparent) }
-#finder #hits:has(a:last-child:nth-child(-n+8)) { mask-image:none }
-#finder #hits a { cursor:pointer; padding: 7px 10px; gap:10px; grid-template-columns:18px minmax(0,1fr) auto auto }
-#finder #hits a span:first-child { color:transparent }
-#finder #hits a span:nth-child(2) { font:14px/1.5 var(--mono),var(--sans) }
-#finder.command-mode #hits a { grid-template-columns:18px 12ch minmax(0,1fr) }
-#finder.command-mode #hits span:last-child { display:block; font:13px/1.5 var(--mono),var(--sans); text-align:left }
-#finder #hits a[aria-selected=true] { background:color-mix(in srgb,var(--tile) 11%,transparent) }
-#finder #hits a[aria-selected=true] span { background:transparent; color:var(--accent) }
-#finder #hits a[aria-selected=true] span:first-child { color:var(--accent) }
-#finder #hits a.numbered span:first-child { color:inherit }
-.finder-foot { border: none; padding-block: 8px 14px }
-@media(max-width:540px) {
-  .finder-bar { padding:14px; gap:10px }
-  .finder-bar pre { font-size:12px }
-  .finder-bar div span { display:none }
-  #finder #hits a { padding:9px 4px; gap:5px }
-  #finder.command-mode #hits a { grid-template-columns:12px 10ch minmax(0,1fr) }
-  #finder.command-mode #hits span:last-child { font-size:12px }
-  .finder-entry { margin:0 10px; gap:6px }
-  .finder-entry input::placeholder { font-size:13px }
-}
-#finder.keyboard .finder-bar pre, #finder.keyboard .cwd { display:none }
-#finder.keyboard .finder-bar { padding-block:2px }
-#finder.keyboard .finder-entry { padding-block:6px }
-#finder.keyboard .console-output { max-height:60px; overflow:auto }
-#finder.keyboard .finder-foot { padding-block:3px }
 :root[data-compact] .story { padding-block:10px }
 :root[data-compact] .story.featured .summary { display:none }
 :root[data-compact] .term-post { padding-block:5px }

@@ -23,7 +23,11 @@
   <script defer src="{{ '/assets/log.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/commands.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/finder.js' | relative_url }}"></script>
-  {% if page.layout == 'post' %}
+  {% if page.layout == 'home' %}
+  <script defer src="{{ '/assets/home.js' | relative_url }}"></script>
+  {% elsif page.url == '/terminal/' %}
+  <script defer src="{{ '/assets/terminal.js' | relative_url }}"></script>
+  {% elsif page.layout == 'post' %}
   <link rel="stylesheet" href="{{ '/assets/reader.css' | relative_url }}">
   <script defer src="{{ '/assets/reader.js' | relative_url }}"></script>
   {% if page.md_url %}<link rel="alternate" type="text/markdown" href="{{ page.md_url | relative_url }}">{% endif %}

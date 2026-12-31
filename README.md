@@ -1,200 +1,82 @@
-<div align="center">
-  <br>
+# ddzipp.log
 
-  <a href="https://github.com/jeffreytse/jekyll-theme-yat">
-    <img alt="jekyll-theme-yat →~ jekyll" src="https://user-images.githubusercontent.com/9413601/106478481-346fdf00-64e4-11eb-9385-1ab5329c3234.png" width="600">
-  </a>
+[首页](https://ddzipp.github.io/) · [归档](https://ddzipp.github.io/archives.html) · [Terminal](https://ddzipp.github.io/terminal/) · [订阅](https://ddzipp.github.io/feed.xml)
 
-  <h1>Readme 文件</h1>
+我的个人博客，记录技术笔记、和 AI 一起编程的经验，以及日常随笔。文章用 Markdown 写作，由 Jekyll 生成静态页面，发布在 GitHub Pages。前端使用原生 JavaScript 和 CSS，无需安装 Node.js 或运行前端打包工具。
 
-</div>
+## 找文章
 
-<h4 align="center">
-  <a href="https://jekyllrb.com/" target="_blank"><code>Jekyll</code></a> theme for elegant writers.
-</h4>
+在首页按 `S`，输入 `SELinux SSH`，就能找到《理解 SELinux 的访问控制》。搜索范围包括标题、摘要、主题、标签和作者。用空格分隔的关键词需要全部匹配。首页会把关键词和分类写入网址，方便分享或返回。
 
-<p align="center">
-  <a href="https://jeffreytse.github.io/jekyll-theme-yat">
-    <img src="https://github.com/jeffreytse/jekyll-theme-yat/workflows/Github%20Pages/badge.svg"
-      alt="Github Pages" />
-  </a>
+| 操作 | 快捷键 |
+| --- | --- |
+| 打开全站搜索 | `Ctrl K` / `⌘ K`，或点击放大镜 |
+| 首页、归档、关于、终端 | `H`、`R`、`A`、`T` |
+| 打开命令菜单、查看帮助 | `/`、`?` |
+| 选择、补全、执行、返回 | `↑ ↓`、`Tab`、`Enter`、`Esc` |
+| 切换专注阅读 | 在文章页按 `Z` |
 
-  <a href="https://badge.fury.io/rb/jekyll-theme-yat">
-    <img src="https://badge.fury.io/rb/jekyll-theme-yat.svg"
-      alt="Gem Version" />
-  </a>
+[Terminal](https://ddzipp.github.io/terminal/) 可以直接输入关键词筛选文章。输入 `/open 1` 打开编号为 1 的文章，或输入 `/open SELinux` 按标题查找。菜单还提供 `/help`、`/resume`、`/config`、`/clear` 和 `/exit`。命令只调用预先定义的站内操作，不执行系统命令。
 
-  <a href="https://opensource.org/licenses/MIT">
-    <img src="https://img.shields.io/badge/License-MIT-brightgreen.svg"
-      alt="License: MIT" />
-  </a>
+偏好设置、文章访问标记和阅读位置保存在当前浏览器。`/resume` 根据上次离开文章时的进度恢复阅读。`/clear` 只清空当前页面的输入和命令历史。可在 `/config` 调整字号、主题和动效，系统的“减少动态效果”设置优先。
 
-  <a href="https://liberapay.com/jeffreytse">
-    <img src="https://img.shields.io/liberapay/goal/jeffreytse.svg?logo=liberapay"
-      alt="Donate (Liberapay)" />
-  </a>
+## 本地运行
 
-  <a href="https://patreon.com/jeffreytse">
-    <img src="https://img.shields.io/badge/support-patreon-F96854.svg?style=flat-square"
-      alt="Donate (Patreon)" />
-  </a>
+需要 Ruby 和 Bundler。此仓库已用 Ruby 3.2.6 和 Jekyll 3.10.0 验证。Windows 可使用带 Devkit 的 RubyInstaller。在仓库根目录运行：
 
-  <a href="https://ko-fi.com/jeffreytse">
-  <img height="20" src="https://www.ko-fi.com/img/githubbutton_sm.svg"
-  alt="Donate (Ko-fi)" />
-  </a>
-</p>
-
-<div align="center">
-  <sub>Built with ❤︎ by
-  <a href="https://jeffreytse.net">jeffreytse</a> and
-  <a href="https://github.com/jeffreytse/jekyll-theme-yat/graphs/contributors">contributors </a>
-  </sub>
-</div>
-
-<br>
-
-Hey, nice to meet you, you found this [Jekyll][jekyll] theme. Here the
-_YAT (Yet Another Theme)_ is a modern responsive theme. It's quite
-clear, clean and neat for writers and posts. **If you are an elegant
-writer and focus on content, don't miss it.**
-
-<p align="center">
-Like this elegant theme? You can give it a star or sponsor me!<br>
-I will respect your crucial support and say THANK YOU!
-</p>
-
-<p align="center">
-
-  <img src="https://user-images.githubusercontent.com/9413601/91842897-6a840b00-ec87-11ea-95ca-52abcc1ac063.png" alt="demo-screenshot" width="100%"/>
-
-</p>
-
-<h4 align="center">BANNER</h4>
-
-<p align="center">
-
-  <img src="https://user-images.githubusercontent.com/9413601/123897812-ae729a00-d996-11eb-96b8-b76ba926f555.gif" alt="demo-screenshot" width="100%"/>
-
-</p>
-
-## Features
-
-- Support beautiful **Night Mode**.
-- Modern responsive web design.
-- Full layouts `home`, `post`, `tags`, `archive` and `about`.
-- Uses font awesome 5 for icons.
-- Beautiful page banner with image and video.
-- Beautiful Syntax Highlight using [highlight.js][highlight-js].
-- RSS support using [Jekyll Feed][jekyll-feed] gem.
-- Optimized for search engines using [Jekyll Seo Tag][jekyll-seo-tag] gem.
-- Sitemap support using [Jekyll Sitemap][jekyll-sitemap] gem.
-- Complex and flexible table support using [Jekyll Spaceship][jekyll-spaceship] gem.
-- MathJAX and LaTeX optional support using [Jekyll Spaceship][jekyll-spaceship] gem.
-- Media (Youtube, Spotify, etc.) support using [Jekyll Spaceship][jekyll-spaceship] gem.
-- Diagram (PlantUML, Mermaid) support using [Jekyll Spaceship][jekyll-spaceship] gem.
-- Google Translation support.
-- New post tag support.
-
-Also, visit the [Live Demo][yat-live-demo] site for the theme.
-
-## Installation
-
-There are three ways to install:
-
-- As a [gem-based theme](https://jekyllrb.com/docs/themes/#understanding-gem-based-themes).
-- As a [remote theme](https://blog.github.com/2017-11-29-use-any-theme-with-github-pages/) (GitHub Pages compatible).
-- Forking/directly copying all of the theme files into your project.
-
-### Gem-based Theme Method
-
-Add this line to your Jekyll site's `Gemfile`:
-
-```ruby
-gem "jekyll-theme-yat"
+```sh
+bundle install
+bundle exec jekyll serve --config _config.yml,_dev/_config.yml --drafts
 ```
 
-And add this line to your Jekyll site's `_config.yml`:
+打开 [本地预览](http://127.0.0.1:4100/)。预览包含草稿，输出到 `_site-dev/`。修改 `_config.yml` 后需要重启服务。
 
-```yaml
-theme: jekyll-theme-yat
+只看公开文章时，运行 `bundle exec jekyll serve --safe`，访问 [正式版预览](http://127.0.0.1:4000/)。
+
+## 写一篇文章
+
+在 `_drafts/` 下新建 Markdown 文件，例如 `first-note.md`。这个目录由 Git 忽略，未发布的草稿只保存在本机。
+
+```markdown
+---
+title: 我的第一篇随笔
+subtitle: 为什么又开始写博客？
+topic: 随笔
+tags: [写作, 博客]
+print: page
+---
+
+## 起因
+
+从一个具体的问题写起。
 ```
 
-And then execute:
+- `subtitle` 用作摘要，`topic` 用于分类和推荐，`tags` 参与搜索。
+- `print` 指定像素图标，可选 `page`、`gate`、`orbit`、`field`、`net`、`stack`。
+- 正文中的二级、三级标题自动生成目录。图片建议标注实际宽高，首屏外的图片可加 `loading="lazy"`。
+- 发布时将文件移入 `_posts/`，命名为 `YYYY-MM-DD-slug.md`。修改旧文章时保留原文件名和 `categories`，避免已有链接失效。
 
-```bash
-$ bundle
+## 构建与发布
+
+```sh
+bundle exec jekyll build --safe
+git diff --check
 ```
 
-Or install it yourself as:
+正式构建写入 `_site/`，不含草稿。发布前检查首页、文章目录和 Terminal，并确认草稿没有出现在搜索结果和订阅源中。本站由 GitHub Pages 从 `main` 分支根目录构建。只提交源码与文章资源，不提交生成目录。推送后可在 [Actions](https://github.com/ddzipp/ddzipp.github.io/actions) 查看部署结果。
 
-```bash
-$ gem install jekyll-theme-yat
-```
+普通构建会通过 [Markdown 导出插件](_plugins/markdown_exports.rb) 生成文章的 Markdown 副本。安全模式禁用自定义插件，[分享组件](_includes/article-share.html) 会在页面中提供 Markdown，便于复制和下载。
 
-### Remote Theme Method with GitHub Pages
+## 维护入口
 
-Remote themes are similar to Gem-based themes, but do not require `Gemfile` changes or whitelisting making them ideal for sites hosted with GitHub Pages.
+| 要修改的内容 | 位置 |
+| --- | --- |
+| 个人资料、站点地址和导航 | [`_config.yml`](_config.yml) |
+| 页面布局和复用组件 | [`_layouts/`](_layouts/) · [`_includes/`](_includes/) |
+| 搜索索引、命令与全局面板 | [`commands.js`](assets/commands.js) · [`finder.js`](assets/finder.js) |
+| 首页、终端和文章页交互 | [`home.js`](assets/home.js) · [`terminal.js`](assets/terminal.js) · [`reader.js`](assets/reader.js) |
+| 主题切换、背景颗粒与像素章鱼 | [`effects.js`](assets/effects.js) · [`octopus.js`](assets/octopus.js) |
 
-To install:
+更多排版说明、文章示例与检查步骤见 [DESIGN.md](DESIGN.md)。
 
-Add this line to your Jekyll site's `Gemfile`:
-
-```ruby
-gem "github-pages", group: :jekyll_plugins
-```
-
-And add this line to your Jekyll site's `_config.yml`:
-
-```yaml
-# theme: owner/name --> Don't forget to remove/comment the gem-based theme option
-remote_theme: "jeffreytse/jekyll-theme-yat"
-```
-
-And then execute:
-
-```bash
-$ bundle
-```
-
-### GitHub Pages without limitation
-
-GitHub Pages runs in `safe` mode and only allows [a set of whitelisted plugins/themes](https://pages.github.com/versions/). **In other words, the third-party gems will not work normally**.
-
-To use the third-party gem in GitHub Pages without limitation:
-
-Here is a GitHub Action named [jekyll-deploy-action](https://github.com/jeffreytse/jekyll-deploy-action) for Jekyll site deployment conveniently. 👍
-
-## Usage
-
-Add or update your available layouts, includes, sass and/or assets.
-
-## Development
-
-To set up your environment to develop this theme, run `bundle install`.
-
-Your theme is setup just like a normal Jekyll site! To test your theme, run `bundle exec jekyll serve` and open your browser at `http://localhost:4000`. This starts a Jekyll server using your theme. Add pages, documents, data, etc. like normal to test your theme's contents. As you make modifications to your theme and to your content, your site will regenerate and you should see the changes in the browser after a refresh, just like normal.
-
-When your theme is released, only the files in `_data`, `_layouts`, `_includes`, `_sass` and `assets` tracked with Git will be bundled.
-To add a custom directory to your theme-gem, please edit the regexp in `jekyll-theme-yat.gemspec` accordingly.
-
-## Contributing
-
-Issues and Pull Requests are greatly appreciated. If you've never contributed to an open source project before I'm more than happy to walk you through how to create a pull request.
-
-You can start by [opening an issue](https://github.com/jeffreytse/jekyll-theme-yat/issues/new) describing the problem that you're looking to resolve and we'll go from there.
-
-## License
-
-This theme is licensed under the [MIT license](https://opensource.org/licenses/mit-license.php) © JeffreyTse.
-
-<!-- External links -->
-
-[jekyll]: https://jekyllrb.com/
-[yat-git-repo]: https://github.com/jeffreytse/jekyll-theme-yat/
-[yat-live-demo]: https://jeffreytse.github.io/jekyll-theme-yat/
-[jekyll-spaceship]: https://github.com/jeffreytse/jekyll-spaceship
-[jekyll-seo-tag]: https://github.com/jekyll/jekyll-seo-tag
-[jekyll-sitemap]: https://github.com/jekyll/jekyll-sitemap
-[jekyll-feed]: https://github.com/jekyll/jekyll-feed
-[highlight-js]: https://github.com/highlightjs/highlight.js
+本站基于 [Jekyll Theme YAT](https://github.com/jeffreytse/jekyll-theme-yat) 改造。原主题采用 [MIT 许可证](LICENSE.txt)，JetBrains Mono 字体许可见 [字体许可文件](assets/fonts/jetbrains-mono-LICENSE.txt)。

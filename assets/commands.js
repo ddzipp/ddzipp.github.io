@@ -2,7 +2,7 @@
 
 // Both prompts use these entries. Only these actions can be invoked.
 const blogCLI = (() => {
-  const {read,save,normalize,keywords,matches} = siteUI
+  const {read,save,normalize,matches} = siteUI
   const index = document.querySelector('#finder-index')
   const entries = [...index.content.children].map(a => {
     const {type,label,author,summary,tags,date} = a.dataset
@@ -21,8 +21,7 @@ const blogCLI = (() => {
   }
   function navigate(href) { location.assign(href) }
   function page(label) { return entries.find(e => e.type==='page' && e.label===label)?.href }
-  function search(q) {
-    const terms = keywords(q)
+  function search(terms) {
     return entries.filter(e => matches(e.haystack,terms))
   }
   const logs = []
@@ -59,10 +58,10 @@ const blogCLI = (() => {
     return {key:name.toLowerCase(), arg:args.join(' ')}
   }
   function options(line) {
-    const {key} = parse(line)
-    if (Object.hasOwn(descriptions,key)) return [key]
-    return primary.filter(k=>k.startsWith(key) || descriptions[k].includes(key))
-
+    const {key,arg} = parse(line)
+    const names = Object.hasOwn(descriptions,key) ? [key]
+      : primary.filter(k=>k.startsWith(key) || descriptions[k].includes(key))
+    return names.map(name=>({name,command:line[0]+name+(name===key && arg ? ' '+arg : '')}))
   }
   function config() {
     const flag = value => value ? '开启' : '关闭'

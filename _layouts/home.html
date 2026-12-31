@@ -21,7 +21,7 @@ layout: default
     </div>
     <div class="stories">
       {% for post in site.posts %}
-      <a href="{{ post.url | relative_url }}" class="story{% if forloop.first %} featured{% endif %}" data-topic="{{ post.topic | escape }}" data-author="{{ post.author | default: site.author | escape }}" data-tags="{{ post.tags | join: ' ' | escape }}">
+      <a href="{{ post.url | relative_url }}" class="story{% if forloop.first %} featured{% endif %}">
         <span class="tile">{% include glyph.html type=post.print %}</span>
         <div class="story-body">
           <div class="metadata">
